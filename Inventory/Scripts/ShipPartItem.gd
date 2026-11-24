@@ -36,7 +36,8 @@ func GetPartConditionNormalised() -> float:
 			return g.CurrentValue / g.UpgradeAmmount
 	return -1
 
-func Damage(amm : float) -> void:
+##Returns true if part is detroyed
+func Damage(amm : float) -> bool:
 	for g in Upgrades:
 		if (g.UpgradeName == STAT_CONST.STATS.HULL):
 			g.CurrentValue = max(0, g.CurrentValue - amm)
@@ -46,6 +47,8 @@ func Damage(amm : float) -> void:
 	for g in Upgrades:
 		g.Condition = newCondition
 		g.CurrentValue = min(g.CurrentValue, g.UpgradeAmmount * newCondition)
+	
+	return newCondition == 0
 
 func Repair(amm : float) -> void:
 	for g in Upgrades:

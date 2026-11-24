@@ -132,6 +132,98 @@ static func array_to_curve(input : Array, dist : float) -> Curve2D:
 	curve.bake_interval = 1
 	return curve
 
+
+static func DrawPathOnImage(image: Image,path: Array,road_width: float = 2.0,color: Color = Color.WHITE,world_offset: Vector2 = Vector2(0, 0),world_size: float = 36000.0) -> void:
+	if path.size() < 2:
+		return
+
+	var texture_size = image.get_size()
+
+	var radius = maxi(1, roundi(road_width * 0.5))
+
+	for i in range(path.size() - 1):
+		var p0 = WorldToTexture(
+			path[i], texture_size,
+			world_offset, world_size
+		)
+
+		var p1 = WorldToTexture(
+			path[i + 1], texture_size,
+			world_offset, world_size
+		)
+
+		var distance = p0.distance_to(p1)
+		var steps = maxi(1, ceili(distance * 2.0))
+
+		for j in range(steps + 1):
+			var t = float(j) / steps
+			var pos = p0.lerp(p1, t)
+
+			DrawWrappedCircle(
+				image,
+				Vector2i(pos.round()),
+				radius,
+				color
+			)
+			DrawWrappedLine(
+				image,
+				Vector2i(p0.round()),
+				Vector2i(p1.round()),
+				Color.GREEN
+			)
+ 
+static func WorldToTexture(pos: Vector2,texture_size: Vector2i,world_offset: Vector2 = Vector2(0, 0),world_size: float = 36000.0) -> Vector2:
+	var shifted_pos = pos + world_offset
+	return shifted_pos / world_size * Vector2(texture_size)
+
+static func DrawWrappedLine(image: Image,start: Vector2i,end: Vector2i,color: Color) -> void:
+	var x = start.x
+	var y = start.y
+
+	var dx = absi(end.x - start.x)
+	var dy = absi(end.y - start.y)
+
+	var sx = 1 if start.x < end.x else -1
+	var sy = 1 if start.y < end.y else -1
+
+	var err = dx - dy
+
+	while true:
+		var px = posmod(x, image.get_width())
+		var py = posmod(y, image.get_height())
+
+		image.set_pixel(px, py, color)
+
+		if x == end.x and y == end.y:
+			break
+
+		var e2 = 2 * err
+
+		if e2 > -dy:
+			err -= dy
+			x += sx
+
+		if e2 < dx:
+			err += dx
+			y += sy
+
+static func DrawWrappedCircle(image: Image,center: Vector2i,radius: int,color: Color) -> void:
+	var width = image.get_width()
+	var height = image.get_height()
+
+	for y in range(-radius, radius + 1):
+		for x in range(-radius, radius + 1):
+			if x * x + y * y > radius * radius:
+				continue
+
+			# Wrap pixels around texture boundaries
+			var px = posmod(center.x + x, width)
+			var py = posmod(center.y + y, height)
+
+			image.set_pixel(px, py, color)
+
+			image.set_pixel(px, py, color)
+
 #called internally to notify of loading ending
 func _LoadFinished(Sign : SignalObject, File : Object) -> void:
 	Sign.Sign.emit(File)

@@ -29,7 +29,7 @@ class_name Card
 @export_group("Settings")
 @export var TooltipScene : PackedScene
 ##Font to be used when card is switched to realistic
-#@export var RealisticFont : Font
+@export var RealisticFont : Font
 
 signal OnCardPressed(C : Card)
 signal OnCardReleased
@@ -321,16 +321,19 @@ func SetRealistic() -> void:
 	
 	#CardName.add_theme_font_override("normal_font", RealisticFont)
 	CardName.add_theme_constant_override("shadow_outline_size", 0)
+	#CardName.add_theme_constant_override("outline_size", 0)
 	CardName.add_theme_constant_override("shadow_offset_x", 0)
 	CardName.add_theme_constant_override("shadow_offset_y", 0)
 	#CardName.add_theme_constant_override("outline_size", 6)
 	#CardCost.add_theme_font_override("font", RealisticFont)
 	CardCost.add_theme_constant_override("shadow_outline_size", 0)
+	#CardCost.add_theme_constant_override("outline_size", 0)
 	CardCost.add_theme_constant_override("shadow_offset_x", 0)
 	CardCost.add_theme_constant_override("shadow_offset_y", 0)
 	
 	#CardDesc.add_theme_font_override("normal_font", RealisticFont)
 	CardDesc.add_theme_font_size_override("normal_font_size", 15)
+	#CardDesc.add_theme_constant_override("outline_size", 0)
 	CardDesc.add_theme_constant_override("shadow_outline_size", 0)
 	CardDesc.add_theme_constant_override("shadow_offset_x", 0)
 	CardDesc.add_theme_constant_override("shadow_offset_y", 0)

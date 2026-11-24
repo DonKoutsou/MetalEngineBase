@@ -140,6 +140,13 @@ func HasItem(It : Item) -> bool:
 			return true
 	return false
 
+func GetItemAmmount(It : Item) -> int:
+	for g in _InventoryContents.keys():
+		var it = g as Item
+		if (it.ItemName == It.ItemName):
+			return _InventoryContents[g]
+	return 0
+
 func GetInventoryContents() -> Dictionary[Item, int]:
 	return _InventoryContents
 

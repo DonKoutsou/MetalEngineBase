@@ -65,7 +65,10 @@ func GetCurrentValue(includeParts : bool)-> float:
 	var current = CurrentValue
 	if (includeParts):
 		for g in StatShipPartBuff:
-			current += g.CurrentValue
+			if (!STAT_CONST.ShouldStatStack(StatName)):
+				current = max(current, g.CurrentValue)
+			else:
+				current += g.CurrentValue
 	return current
 	
 #------------------------------------------
@@ -107,7 +110,7 @@ func ForceMaxValue(includeParts : bool) -> void:
 		CurrentValue = GetBaseValue()
 		
 		for g in StatShipPartBuff:
-			g.CurrentValue = g.CurrentValue
+			g.CurrentValue = g.UpgradeAmmount
 	else:
 		CurrentValue = GetFinalValue()
 	

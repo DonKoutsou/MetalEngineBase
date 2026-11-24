@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://bf3p61os8mhr7" path="res://MetalEngineBase/Assets/Bolt.png" id="4_5n23x"]
 [ext_resource type="StyleBox" uid="uid://nx2m88wohluk" path="res://MetalEngineBase/Cardfight/Card/Base_Card_Colors.tres" id="4_22va6"]
 [ext_resource type="StyleBox" uid="uid://c4g6yr1eejnwc" path="res://MetalEngineBase/Cardfight/Card/Disposition_Card_Colors.tres" id="5_oc32p"]
+[ext_resource type="FontFile" uid="uid://dpimg5va4xy40" path="res://MetalEngineBase/Fonts/P22 Typewriter Regular.ttf" id="6_016p2"]
 [ext_resource type="Material" uid="uid://dwvsafe1eaxbk" path="res://MetalEngineBase/Assets/Card.tres" id="6_btfbu"]
 [ext_resource type="StyleBox" uid="uid://bkhv2od4pe3up" path="res://MetalEngineBase/Cardfight/Card/Power_Card_Colors.tres" id="6_cedgx"]
 [ext_resource type="Texture2D" uid="uid://cwbo84yj0q3om" path="res://MetalEngineBase/Assets/CardBack.png" id="7_ucyjg"]
@@ -78,6 +79,7 @@ NormalCardTexture = "uid://buffodrv1xn4a"
 DispositionCardTexture = "uid://xd6axehcm6jm"
 PowerCardTexture = "uid://bnprfsht41v2n"
 TooltipScene = ExtResource("2_paso5")
+RealisticFont = ExtResource("6_016p2")
 
 [node name="SubViewportContainer" type="SubViewportContainer" parent="." unique_id=2087537965]
 visible = false
@@ -101,7 +103,7 @@ transparent_bg = true
 handle_input_locally = false
 scaling_3d_mode = 5
 canvas_item_default_texture_filter = 4
-size = Vector2i(158, 217)
+size = Vector2i(450, 619)
 size_2d_override = Vector2i(186, 256)
 size_2d_override_stretch = true
 render_target_update_mode = 1
