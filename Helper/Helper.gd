@@ -133,7 +133,7 @@ static func array_to_curve(input : Array, dist : float) -> Curve2D:
 	return curve
 
 
-static func DrawPathOnImage(image: Image,path: Array,road_width: float = 2.0,color: Color = Color.WHITE,world_offset: Vector2 = Vector2(0, 0),world_size: float = 36000.0) -> void:
+static func DrawPathOnImage(image: Image,path: Array,road_width: float = 2.0,color: Color = Color.WHITE, color2 : Color = Color.GREEN ,world_offset: Vector2 = Vector2(0, 0),world_size: float = 36000.0, fadeOut : bool = false) -> void:
 	if path.size() < 2:
 		return
 
@@ -163,15 +163,16 @@ static func DrawPathOnImage(image: Image,path: Array,road_width: float = 2.0,col
 				image,
 				Vector2i(pos.round()),
 				radius,
-				color
+				color,
+				fadeOut
 			)
 			DrawWrappedLine(
 				image,
 				Vector2i(p0.round()),
 				Vector2i(p1.round()),
-				Color.GREEN
+				color2
 			)
- 
+
 static func WorldToTexture(pos: Vector2,texture_size: Vector2i,world_offset: Vector2 = Vector2(0, 0),world_size: float = 36000.0) -> Vector2:
 	var shifted_pos = pos + world_offset
 	return shifted_pos / world_size * Vector2(texture_size)
@@ -207,7 +208,7 @@ static func DrawWrappedLine(image: Image,start: Vector2i,end: Vector2i,color: Co
 			err += dx
 			y += sy
 
-static func DrawWrappedCircle(image: Image,center: Vector2i,radius: int,color: Color) -> void:
+static func DrawWrappedCircle(image: Image,center: Vector2i,radius: int,color: Color, fadeOut : bool) -> void:
 	var width = image.get_width()
 	var height = image.get_height()
 
@@ -219,10 +220,15 @@ static func DrawWrappedCircle(image: Image,center: Vector2i,radius: int,color: C
 			# Wrap pixels around texture boundaries
 			var px = posmod(center.x + x, width)
 			var py = posmod(center.y + y, height)
+			
+			var col = color
 
-			image.set_pixel(px, py, color)
+			if (fadeOut):
+				col.a = max(1.0 - ((abs(x) + abs(y)) / 2.0 / radius), image.get_pixel(px, py).a)
+				
+			image.set_pixel(px, py, col)
 
-			image.set_pixel(px, py, color)
+			#image.set_pixel(px, py, col)
 
 #called internally to notify of loading ending
 func _LoadFinished(Sign : SignalObject, File : Object) -> void:

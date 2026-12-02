@@ -19,12 +19,12 @@ func FindClosestRecruit(EventOrigin) -> Vector2:
 	var ClosestLoc
 	var ClosestDist : float = INF
 	
-	for g in VillageLocations:
+	for g : Node2D in VillageLocations:
 		if (g == EventOrigin):
 			continue
 		if (g.Visited):
 			continue
-		var dist = g.global_position.distance_to(EventOrigin.global_position)
+		var dist = g.global_position.distance_squared_to(EventOrigin.global_position)
 		if (dist < ClosestDist):
 			ClosestDist = dist
 			ClosestLoc = g

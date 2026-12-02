@@ -54,7 +54,7 @@ func DrawMulti(drawAmm : int, discardAmm : int) -> void:
 
 	for g in drawAmm:
 		if (DeckPile.size() <= 0):
-			await ShuffleDiscardedIntoDeck()
+			await ShuffleDiscardedIntoDeck(friendly)
 		if (DeckPile.size() <= 0):
 			break
 		var C = DeckPile.pop_front()
@@ -66,7 +66,7 @@ func DrawMulti(drawAmm : int, discardAmm : int) -> void:
 #--------------------------------------------
 func DrawCard(Manual : bool = false) -> bool:
 	if (DeckPile.size() <= 0):
-		await ShuffleDiscardedIntoDeck()
+		await ShuffleDiscardedIntoDeck(friendly)
 	if (DeckPile.size() <= 0):
 		return false
 	var C = DeckPile.pop_front()
@@ -77,7 +77,7 @@ func DrawCard(Manual : bool = false) -> bool:
 #--------------------------------------------
 func DrawSpecific(C : CardStats) -> void:
 	if (DeckPile.size() <= 0):
-		await ShuffleDiscardedIntoDeck()
+		await ShuffleDiscardedIntoDeck(friendly)
 	if (DeckPile.size() <= 0):
 		return
 	
@@ -98,7 +98,7 @@ func DrawSpecific(C : CardStats) -> void:
 #--------------------------------------------
 func DrawSpecificFromList(list : Array[CardStats]) -> void:
 	if (DeckPile.size() <= 0):
-		await ShuffleDiscardedIntoDeck()
+		await ShuffleDiscardedIntoDeck(friendly)
 	if (DeckPile.size() <= 0):
 		return
 	#collect all cards that exist in both the list provided and the deckpile
@@ -123,7 +123,7 @@ func DrawSpecificFromList(list : Array[CardStats]) -> void:
 func DrawSingleOfType(type : CardStats.CardType) -> void:
 	var PossibleCards : Array[CardStats]
 	if (DeckPile.size() <= 0):
-		await ShuffleDiscardedIntoDeck()
+		await ShuffleDiscardedIntoDeck(friendly)
 	if (DeckPile.size() <= 0):
 		return
 	for g : CardStats in DeckPile:

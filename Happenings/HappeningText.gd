@@ -12,3 +12,7 @@ class_name HappeningText
 	set(value):
 		Pic = value
 		emit_changed()
+
+
+func ShouldShow(_world_root : Node) -> bool:
+	return true
