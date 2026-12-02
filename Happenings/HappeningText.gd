@@ -13,6 +13,10 @@ class_name HappeningText
 		Pic = value
 		emit_changed()
 
+@export var Conditions : Array[HappeningTextCondition]
 
-func ShouldShow(_world_root : Node) -> bool:
+func ShouldShow(world_root : Node) -> bool:
+	for c in Conditions:
+		if (!c.Check(world_root)):
+			return false
 	return true
