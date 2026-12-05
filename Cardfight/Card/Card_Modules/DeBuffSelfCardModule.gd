@@ -6,7 +6,7 @@ class_name DeBuffSelfModule
 @export var DeBuffAmmount : float
 
 func NeedsTargetSelect() -> bool:
-	return true
+	return false
 
 func GetDesc(Tier : int, _targetOverride : String = "") -> String:
 	var TextColor : String
@@ -18,9 +18,7 @@ func GetDesc(Tier : int, _targetOverride : String = "") -> String:
 		TextColor = "color=#7bb0b4"
 	else : if (StatToDeBuff == Stat.WEIGHT):
 		TextColor = "color=#828dff"
-	if (AOE):
-		return "Debuff team's\n[{3}] {0}[/color] - [color=#308a4d]{1}[/color] for {2} turns".format([Stat.keys()[StatToDeBuff], GetDebuffAmmount(Tier), GetDebuffDuration(Tier), TextColor])
-	return "Debuff \n[{3}] {0}[/color] - [color=#308a4d]{1}[/color] for {2} turns".format([Stat.keys()[StatToDeBuff], GetDebuffAmmount(Tier), GetDebuffDuration(Tier), TextColor])
+	return "Debuff User's \n[{3}] {0}[/color] by [color=#f35033]{1}%[/color] for {2} turns".format([Stat.keys()[StatToDeBuff], roundi(GetDebuffAmmount(Tier) * 100), GetDebuffDuration(Tier), TextColor])
 
 static func CanBeInPassive() -> bool:
 	return true
@@ -35,9 +33,8 @@ func GetBattleDesc(_User : BattleShipStats, Tier : int, _targetOverride : String
 		TextColor = "color=#7bb0b4"
 	else : if (StatToDeBuff == Stat.WEIGHT):
 		TextColor = "color=#828dff"
-	if (AOE):
-		return "Debuff team's\n[{3}] {0}[/color] - [color=#308a4d]{1}[/color] for {2} turns".format([Stat.keys()[StatToDeBuff], GetDebuffAmmount(Tier), GetDebuffDuration(Tier), TextColor])
-	return "Debuff \n[{3}] {0}[/color] - [color=#308a4d]{1}[/color] for {2} turns".format([Stat.keys()[StatToDeBuff], GetDebuffAmmount(Tier), GetDebuffDuration(Tier), TextColor])
+		
+	return "Debuff User's \n[{3}] {0}[/color] by [color=#f35033]{1}%[/color] for {2} turns".format([Stat.keys()[StatToDeBuff], roundi(GetDebuffAmmount(Tier) * 100), GetDebuffDuration(Tier), TextColor])
 
 func GetDebuffDuration(Tier : int) -> int:
 	if (TierUpgradeMethod == DamageInfo.CalcuationMethod.ADD):
@@ -49,7 +46,7 @@ func GetDebuffAmmount(Tier : int) -> float:
 		return snapped(DeBuffAmmount + (TierUpgrade * Tier), 0.1)
 	return snapped(DeBuffAmmount *  max(pow(TierUpgrade, Tier), 1), 0.01)
 
-func Handle(_Performer : BattleShipStats, Action : CardStats, Targets : Array[BattleShipStats] = []) -> AnimationData:
+func Handle(Performer : BattleShipStats, Action : CardStats, _Targets : Array[BattleShipStats] = []) -> AnimationData:
 	if (Action.Burned):
 		return DeffensiveAnimationData.new()
 	var TargetViz : Array[Node]
@@ -58,18 +55,15 @@ func Handle(_Performer : BattleShipStats, Action : CardStats, Targets : Array[Ba
 	
 	var DebuffAmmount = GetDebuffAmmount(Action.Tier)
 	var DebuffDurration = GetDebuffDuration(Action.Tier)
-	
-	for g in Targets:
-		if (g == null):
-			continue
-		TargetViz.append(g.ShipViz.ShipIcon)
 
-		if (StatToDeBuff == CardModule.Stat.FIREPOWER):
-			Callables.append(g.DeBuffSpeed.bind(DebuffAmmount, DebuffDurration))
-		else : if (StatToDeBuff == CardModule.Stat.SPEED):
-			Callables.append(g.DeBuffSpeed.bind(DebuffAmmount, DebuffDurration))
-		else : if (StatToDeBuff == CardModule.Stat.DEFENCE):
-			Callables.append(g.DeBuffDefence.bind(DebuffAmmount, DebuffDurration))
+	TargetViz.append(Performer.ShipViz.ShipIcon)
+
+	if (StatToDeBuff == CardModule.Stat.FIREPOWER):
+		Callables.append(Performer.DeBuffSpeed.bind(DebuffAmmount, DebuffDurration))
+	else : if (StatToDeBuff == CardModule.Stat.SPEED):
+		Callables.append(Performer.DeBuffSpeed.bind(DebuffAmmount, DebuffDurration))
+	else : if (StatToDeBuff == CardModule.Stat.DEFENCE):
+		Callables.append(Performer.DeBuffDefence.bind(DebuffAmmount, DebuffDurration))
 			
 	var Data = DeffensiveAnimationData.new()
 	Data.Mod = self

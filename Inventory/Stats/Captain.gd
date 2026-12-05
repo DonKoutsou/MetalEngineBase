@@ -103,7 +103,7 @@ func GetBattleStats() -> BattleShipStats:
 	var MaxShield = GetStatBaseValue(STAT_CONST.STATS.MAX_SHIELD)
 	
 	var data : HullData = GetHullData()
-	stats.ShipIcon = ResourceLoader.load(data.hullTexture)
+	stats.ShipIcon = data.hullTexture
 	stats.col = col
 	stats.pallete = data.hull_Pallete
 	stats.cardFightIcons = LoadCardFightTextures()
@@ -161,6 +161,7 @@ func GetFuelStats() -> Dictionary:
 	var FuelStats = {
 		"FUEL" : GetStatBaseValue(STAT_CONST.STATS.FUEL_TANK),
 		"F_EFF" : GetStatBaseValue(STAT_CONST.STATS.FUEL_EFFICIENCY),
+		"WEIGHT" : GetStatBaseValue(STAT_CONST.STATS.WEIGHT),
 	}
 	for g in StartingItems:
 		if (g is ShipPart):
@@ -171,8 +172,24 @@ func GetFuelStats() -> Dictionary:
 				if (up.UpgradeName == STAT_CONST.STATS.FUEL_EFFICIENCY):
 					FuelStats["F_EFF"] += up.UpgradeAmmount
 					FuelStats["F_EFF"] -= up.PenaltyAmmount
+				if (up.UpgradeName == STAT_CONST.STATS.WEIGHT):
+					FuelStats["WEIGHT"] += up.UpgradeAmmount
+					FuelStats["WEIGHT"] -= up.PenaltyAmmount
 					
 	return FuelStats
+
+func GetFuelRange() -> float:
+	var Stats : Dictionary = GetFuelStats()
+
+	var fuel_ef = Stats["F_EFF"]
+	var Weight =  Stats["WEIGHT"]
+	var fuel_cap = Stats["FUEL"]
+
+	var inverse_ef_sum = 1.0 / ((fuel_ef / pow(Weight, 0.5)) * 10)
+
+	var effective_efficiency = 1.0 / inverse_ef_sum
+	
+	return fuel_cap * effective_efficiency
 
 func GetCards() -> Dictionary[CardStats, int]:
 	var c : Dictionary[CardStats, int]

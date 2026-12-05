@@ -4,7 +4,7 @@ class_name BattleShipStats
 
 var Name : String
 
-var ShipIcon : Texture
+var ShipIcon : String
 var col : int #Row in color pallete
 var pallete : String
 var cardFightIcons : Array[Texture]
@@ -75,6 +75,10 @@ var DefBuffTime : int = 0
 var DefDeBuffTime : int = 0
 var PlayAnimations : bool = true
 
+#TODO make sure to clear ref
+var MandatoryTarget : BattleShipStats
+var MandatoryTargetTime : int = 0
+
 signal EnergyChanged(energyAdded : int)
 signal ReservesChanged(reservesAdded : int)
 signal StatsBuffed
@@ -84,6 +88,29 @@ signal ShieldChanged(NewShield : float)
 signal ShipSetOnFire(Instigator : BattleShipStats)
 signal PassivesCleansed()
 
+func GetCopy() -> BattleShipStats:
+	var newStats = BattleShipStats.new()
+	newStats.Name = Name
+	newStats.ShipIcon = ShipIcon
+	newStats.col = col
+	newStats.pallete = pallete
+	newStats.cardFightIcons.append_array(cardFightIcons)
+	newStats.CaptainIcon = CaptainIcon
+
+	newStats.Funds = Funds
+	newStats.Convoy = Convoy
+	newStats.Cards = Cards.duplicate()
+
+	#STATS
+	newStats.Weight = Weight
+	newStats.CurrentHull = CurrentHull
+	newStats.Hull = Hull
+	newStats.MaxShield = MaxShield
+	newStats.FirePower = FirePower
+	newStats.Speed = Speed
+	newStats.Friendly = Friendly
+	return newStats
+
 func ShieldShip(Amm : float) -> void:
 	Shield = min(Shield + Amm, MaxShield)
 	ShipViz.Refresh()
@@ -92,6 +119,21 @@ func ShieldShip(Amm : float) -> void:
 
 func OnCardsBuffed() -> void:
 	CardsBuffed.emit()
+
+func SetMandatoryTarget(t : BattleShipStats, turns : int) -> void:
+	MandatoryTarget = t
+	MandatoryTargetTime = turns
+	if (ShipViz != null):
+		ShipViz.Refresh()
+
+func HasMandatoryTarget() -> bool:
+	return MandatoryTarget != null
+	
+func RemoveMandatoryTarget() -> void:
+	MandatoryTarget = null
+	MandatoryTargetTime = 0
+	if (ShipViz != null):
+		ShipViz.Refresh()
 
 func StripBuff(Stat : CardModule.Stat) -> void:
 	if (Stat == CardModule.Stat.FIREPOWER):
@@ -237,6 +279,7 @@ func UpdateBuffs() -> Array[String]:
 	SpeedDeBuffTime = max(0, SpeedDeBuffTime - 1)
 	DefBuffTime = max(0, DefBuffTime - 1)
 	DefDeBuffTime = max(0, DefDeBuffTime - 1)
+	MandatoryTargetTime = max(0, MandatoryTargetTime - 1)
 	
 	if (FirePowerBuffTime == 0 and FirePowerBuff > 1):
 		FirePowerBuff = 1
@@ -256,7 +299,10 @@ func UpdateBuffs() -> Array[String]:
 	if (DefDeBuffTime == 0 and DefDebuff > 0):
 		DefDebuff = 0
 		ExpiredBuffs.append("DeDef")
-		
+	if (MandatoryTargetTime == 0 and MandatoryTarget):
+		MandatoryTarget = null
+		ExpiredBuffs.append("Taunt")
+	
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 	return ExpiredBuffs

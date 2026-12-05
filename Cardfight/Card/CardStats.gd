@@ -246,6 +246,9 @@ static func GetTooltipsForModule(mod : CardModule) -> PackedStringArray:
 		if (mod.CounterType == OffensiveCardModule.AtackTypes.ANY_ATACK):
 			tips.append("TLTP_DMG_RDC_ANY")
 	
+	if (mod is TauntEnemyToSelfModule):
+		tips.append("TLTP_TAUNT")
+	
 	return tips
 
 #-------------------------------------------------------
