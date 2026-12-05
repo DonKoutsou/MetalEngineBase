@@ -53,6 +53,11 @@ class_name CardStats
 var EnergyReduction : int = 0
 var Tier : int = 0
 
+func CanBePlayedBy(user : BattleShipStats) -> bool:
+	if (user.BlockedCardTypeTime > 0):
+		return Type != user.BlockedCardType
+	return true
+
 #-------------------------------------------------------
 func GetCost() -> int:
 	return max(0, Energy - EnergyReduction)

@@ -50,6 +50,11 @@ var DefDebuff : float = 0
 var IsOnFire : bool
 var TurnsOnFire : int
 
+#TODO make sure to clear ref
+var MandatoryTarget : BattleShipStats
+
+var BlockedCardType : CardStats.CardType
+
 var IsDestroyed : bool
 
 var Friendly : bool
@@ -73,11 +78,12 @@ var SpeedBuffTime : int = 0
 var SpeedDeBuffTime : int = 0
 var DefBuffTime : int = 0
 var DefDeBuffTime : int = 0
+var MandatoryTargetTime : int = 0
+var BlockedCardTypeTime : int = 0
 var PlayAnimations : bool = true
 
-#TODO make sure to clear ref
-var MandatoryTarget : BattleShipStats
-var MandatoryTargetTime : int = 0
+
+
 
 signal EnergyChanged(energyAdded : int)
 signal ReservesChanged(reservesAdded : int)
@@ -123,6 +129,12 @@ func OnCardsBuffed() -> void:
 func SetMandatoryTarget(t : BattleShipStats, turns : int) -> void:
 	MandatoryTarget = t
 	MandatoryTargetTime = turns
+	if (ShipViz != null):
+		ShipViz.Refresh()
+
+func SetBlockedCardType(type : CardStats.CardType, turns : int) -> void:
+	BlockedCardType = type
+	BlockedCardTypeTime = turns
 	if (ShipViz != null):
 		ShipViz.Refresh()
 
@@ -212,6 +224,7 @@ func CleanseDebuffs() -> void:
 	FirePowerDeBuff = 0
 	SpeedDeBuff = 0
 	DefDebuff = 0
+	RemoveMandatoryTarget()
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 
@@ -281,6 +294,7 @@ func UpdateBuffs() -> Array[String]:
 	DefDeBuffTime = max(0, DefDeBuffTime - 1)
 	MandatoryTargetTime = max(0, MandatoryTargetTime - 1)
 	
+	
 	if (FirePowerBuffTime == 0 and FirePowerBuff > 1):
 		FirePowerBuff = 1
 		ExpiredBuffs.append("FirePower")
@@ -302,6 +316,10 @@ func UpdateBuffs() -> Array[String]:
 	if (MandatoryTargetTime == 0 and MandatoryTarget):
 		MandatoryTarget = null
 		ExpiredBuffs.append("Taunt")
+	
+	if (BlockedCardTypeTime > 0):
+		ExpiredBuffs.append("Blocked {0}".format(CardStats.CardType.values()[BlockedCardType]))
+	BlockedCardTypeTime = max(0, BlockedCardTypeTime - 1)
 	
 	ShipViz.Refresh()
 	StatsBuffed.emit()

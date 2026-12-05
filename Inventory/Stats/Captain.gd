@@ -85,7 +85,7 @@ func GetHullData() -> HullData:
 
 func GetPalletSize() -> int:
 	var pallete : Texture2D = ResourceLoader.load(GetHullData().hull_Pallete)
-	return pallete.get_size().y
+	return roundi(pallete.get_size().y)
 
 func LoadCardFightTextures() -> Array[Texture]:
 	var texts : Array[Texture] = []
