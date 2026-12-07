@@ -34,6 +34,7 @@ class_name Card
 signal OnCardPressed(C : Card)
 signal OnCardReleased
 signal CardKilled
+signal OnCardPlayRequested
 
 ##Card stats
 var CStats : CardStats
@@ -245,7 +246,7 @@ func SetCardBattleStats(User : BattleShipStats, Stats : CardStats, Amm : int = 0
 
 	$Amm.visible = Amm > 1
 	AmmountLabel.text = "{0}x".format([Amm])
-
+	
 	if (Stats.Type == CardStats.CardType.OFFENSIVE):
 		CardTypeEmblem.modulate = Color("ff3c22")
 	else : if (Stats.Type == CardStats.CardType.DEFFENSIVE):
@@ -463,4 +464,13 @@ func SetCardDiretion(dir : Vector2) -> void:
 	##mat.set_shader_parameter("x_rot", Newx)
 	#
 	#dirTw.tween_method(SetCardDiretion, Vector2(currentx, currenty), Vector2(Newx, Newy), 1)
-	
+func _on_button_gui_input(event: InputEvent) -> void:
+	if (event is InputEventMouseButton):
+		if (event.button_index == MOUSE_BUTTON_RIGHT and event.pressed):
+			OnCardPlayRequested.emit()
+
+
+func _on_texture_button_gui_input(event: InputEvent) -> void:
+	if (event is InputEventMouseButton):
+		if (event.button_index == MOUSE_BUTTON_RIGHT and event.pressed):
+			OnCardPlayRequested.emit()
