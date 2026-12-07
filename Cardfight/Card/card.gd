@@ -35,6 +35,7 @@ signal OnCardPressed(C : Card)
 signal OnCardReleased
 signal CardKilled
 signal OnCardPlayRequested
+signal OnCardHovered(t : bool)
 
 ##Card stats
 var CStats : CardStats
@@ -393,6 +394,7 @@ func _on_button_mouse_entered() -> void:
 	TweenHover.set_parallel(true)
 	TweenHover.tween_property(TooltipPos,"scale", Vector2(1.1, 1.1), 0.55)
 	ShowToolTip()
+	OnCardHovered.emit(true)
 
 #--------------------------------------------------------------
 func ShowToolTip() -> void:
@@ -440,6 +442,8 @@ func _on_button_mouse_exited() -> void:
 	
 	for g in CardPos.get_children():
 		g.queue_free()
+	
+	OnCardHovered.emit(false)
 
 #--------------------------------------------------------------
 func SetCardDiretion(dir : Vector2) -> void:
