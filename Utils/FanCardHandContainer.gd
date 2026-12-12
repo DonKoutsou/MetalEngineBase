@@ -5,7 +5,7 @@ class_name FanCardHandContainer
 
 @export var max_rotation_degrees: float = 45.0  # Maximum rotation in degrees
 @export var max_cards: int = 10  # Maximum number of cards in the container
-
+		
 var Offset : float = 0
 
 var Blocked = false
@@ -24,6 +24,20 @@ func Toggle(t : bool) -> void:
 	_sort_children()
 
 var Tweens : Array[Tween]
+
+func Merge(t : bool) -> void:
+	var tw = create_tween()
+	tw.set_parallel(true)
+	tw.set_ease(Tween.EASE_OUT)
+	tw.set_trans(Tween.TRANS_BACK)
+	if (t):
+		tw.tween_property(self, "size", Vector2(360, size.y), 0.25)
+		tw.tween_property(self, "max_rotation_degrees", 0, 0.25)
+		tw.tween_property(self, "position", Vector2(328.0, position.y), 0.25)
+	else:
+		tw.tween_property(self, "size", Vector2(740.0, size.y), 0.25)
+		tw.tween_property(self, "max_rotation_degrees", 15.0, 0.25)
+		tw.tween_property(self, "position", Vector2(138.0, position.y), 0.25)
 
 func _sort_children():
 	
@@ -95,7 +109,12 @@ func _sort_children():
 				tween.tween_property(g, "position", new_pos, 0.25)
 				tween.set_parallel()
 				tween.tween_property(g, "rotation_degrees", rotation_amount, 0.25)
+				g.tree_exited.connect(tween.kill)
+				tween.finished.connect(Remove.bind(tween))
 				Tweens.append(tween)
+
+func Remove(tw : Tween) -> void:
+	Tweens.erase(tw)
 
 func _notification(what):
 	if what == NOTIFICATION_SORT_CHILDREN:

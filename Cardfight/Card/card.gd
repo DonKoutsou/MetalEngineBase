@@ -190,7 +190,7 @@ func SetCardStats(Stats : CardStats, Amm : int = 0) -> void:
 		type = 0
 		
 
-	CardName.text = Stats.GetCardName().to_upper()
+	CardName.text = Stats.GetCardName(true)
 	if (!Stats.txFile.is_empty()):
 		CardTex.texture = ResourceLoader.load(Stats.txFile)
 	
@@ -199,15 +199,8 @@ func SetCardStats(Stats : CardStats, Amm : int = 0) -> void:
 	
 	CardDesc.text = DescText
 	CardCost.text = "{0}".format([Cost])
-	
-	if (Stats.Type == CardStats.CardType.OFFENSIVE):
-		CardTypeEmblem.modulate = Color("ff3c22")
-	else : if (Stats.Type == CardStats.CardType.DEFFENSIVE):
-		CardTypeEmblem.modulate = Color("6be2e9")
-	else : if (Stats.Type == CardStats.CardType.POWER):
-		CardTypeEmblem.modulate = Color("f58800")
-	else:
-		CardTypeEmblem.modulate = Color("8db354")
+
+	CardTypeEmblem.modulate = ColorManager.GetColorForCardType(Stats.Type)
 	
 	$SubViewportContainer/SubViewport.set_deferred("render_target_update_mode",  SubViewport.UPDATE_ONCE)
 
@@ -240,7 +233,7 @@ func SetCardBattleStats(User : BattleShipStats, Stats : CardStats, Amm : int = 0
 		CardTex.texture = null
 	else:
 		var DescText =  "[center] {0}".format([Stats.GetBattleDescription(User)])
-		CardName.text = Stats.GetCardName().to_upper()
+		CardName.text = Stats.GetCardName(true)
 		CardDesc.text = DescText
 		CardCost.text = "{0}".format([ShownCost])
 		CardTex.texture = ResourceLoader.load(Stats.txFile)

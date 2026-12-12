@@ -29,7 +29,17 @@ static func GetCurrentColor() -> Color:
 func _ready() -> void:
 	instance = self
 	UpdateColors()
-		
+
+static func GetColorForCardType(type : CardStats.CardType) -> Color:
+	if (type == CardStats.CardType.OFFENSIVE):
+		return Color("ff3c22")
+	else : if (type == CardStats.CardType.DEFFENSIVE):
+		return Color("6be2e9")
+	else : if (type == CardStats.CardType.POWER):
+		return Color("f58800")
+	else:
+		return Color("8db354")
+	
 func UpdateColors()-> void:
 	var col = COLORS[CurrentColor]
 	

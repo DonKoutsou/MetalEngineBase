@@ -1,4 +1,4 @@
-extends OffensiveCardModule
+extends CardModule
 class_name TauntEnemyToSelfModule
 
 @export var TauntDuration : int = 2
@@ -34,7 +34,7 @@ func Handle(_Performer : BattleShipStats, Action : CardStats, Targets : Array[Ba
 		if (g == null):
 			continue
 		TargetViz.append(g.ShipViz.ShipIcon)
-		Callables.append(g.SetMandatoryTarget.bind(_Performer, TauntDurration))
+		Callables.append(g.SetMandatoryTarget.bind(_Performer, Action, TauntDurration))
 			
 	var Data = DeffensiveAnimationData.new()
 	Data.Mod = self

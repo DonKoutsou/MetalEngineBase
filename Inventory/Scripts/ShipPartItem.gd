@@ -12,7 +12,7 @@ class_name ShipPart
 @export var Repair_Parts : float = 0.0
 
 func GetRepairPrice() -> int:
-	return roundi(Cost / GetPartMaxCondition())
+	return roundi(Cost / GetPartMaxCondition() / 2.0)
 
 func _setup_local_to_scene() -> void:
 	for Up in Upgrades:

@@ -1,4 +1,4 @@
-extends OffensiveCardModule
+extends CardModule
 class_name CardInjectCardModule
 
 @export var CardToInject : CardStats

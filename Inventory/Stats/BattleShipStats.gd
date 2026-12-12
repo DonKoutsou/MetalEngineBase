@@ -1,3 +1,4 @@
+##Ship data container used durring card fights. Once cardfight is over, stats are returned to overworld and applied to ship
 extends Resource
 
 class_name BattleShipStats
@@ -23,10 +24,8 @@ var ShipViz : Control
 var WindPenalty : float = 0
 #STATS
 var Weight : float
-
 var CurrentHull : float
 var Hull : float
-
 var Shield : float
 var MaxShield : float
 
@@ -59,17 +58,6 @@ var IsDestroyed : bool
 
 var Friendly : bool
 
-func IsSeverelyBurnt() -> bool:
-	return TurnsOnFire > 3
-
-func GetFireDamage() -> float:
-	var Dmg = 0
-	if (IsOnFire):
-		Dmg += 10
-		if (IsSeverelyBurnt()):
-			Dmg += 20
-	return Dmg
-
 var FirePowerBuffTime : int = 0
 var FirePowerDeBuffTime : int = 0
 var FirePowerAttackBuffTime : int = 0
@@ -82,9 +70,6 @@ var MandatoryTargetTime : int = 0
 var BlockedCardTypeTime : int = 0
 var PlayAnimations : bool = true
 
-
-
-
 signal EnergyChanged(energyAdded : int)
 signal ReservesChanged(reservesAdded : int)
 signal StatsBuffed
@@ -94,59 +79,41 @@ signal ShieldChanged(NewShield : float)
 signal ShipSetOnFire(Instigator : BattleShipStats)
 signal PassivesCleansed()
 
-func GetCopy() -> BattleShipStats:
-	var newStats = BattleShipStats.new()
-	newStats.Name = Name
-	newStats.ShipIcon = ShipIcon
-	newStats.col = col
-	newStats.pallete = pallete
-	newStats.cardFightIcons.append_array(cardFightIcons)
-	newStats.CaptainIcon = CaptainIcon
-
-	newStats.Funds = Funds
-	newStats.Convoy = Convoy
-	newStats.Cards = Cards.duplicate()
-
-	#STATS
-	newStats.Weight = Weight
-	newStats.CurrentHull = CurrentHull
-	newStats.Hull = Hull
-	newStats.MaxShield = MaxShield
-	newStats.FirePower = FirePower
-	newStats.Speed = Speed
-	newStats.Friendly = Friendly
-	return newStats
-
-func ShieldShip(Amm : float) -> void:
-	Shield = min(Shield + Amm, MaxShield)
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-	ShieldChanged.emit(Shield)
-
+#---------------------------------------------------
 func OnCardsBuffed() -> void:
 	CardsBuffed.emit()
 
-func SetMandatoryTarget(t : BattleShipStats, turns : int) -> void:
-	MandatoryTarget = t
-	MandatoryTargetTime = turns
-	if (ShipViz != null):
-		ShipViz.Refresh()
-
-func SetBlockedCardType(type : CardStats.CardType, turns : int) -> void:
+#---------------------------------------------------
+func SetBlockedCardType(type : CardStats.CardType, cardOrigin : CardStats, turns : int) -> void:
 	BlockedCardType = type
 	BlockedCardTypeTime = turns
 	if (ShipViz != null):
+		ShipViz.BlockAdded(cardOrigin)
 		ShipViz.Refresh()
 
+#---------------------------------------------------
+##MANDATORY TARGET
+#---------------------------------------------------
+func SetMandatoryTarget(t : BattleShipStats, cardOrigin : CardStats, turns : int) -> void:
+	MandatoryTarget = t
+	MandatoryTargetTime = turns
+	if (ShipViz != null):
+		ShipViz.TauntAdded(cardOrigin)
+		ShipViz.Refresh()
+
+#---------------------------------------------------
 func HasMandatoryTarget() -> bool:
 	return MandatoryTarget != null
 	
+#---------------------------------------------------
 func RemoveMandatoryTarget() -> void:
 	MandatoryTarget = null
 	MandatoryTargetTime = 0
 	if (ShipViz != null):
+		ShipViz.ClearTaunt()
 		ShipViz.Refresh()
 
+#---------------------------------------------------
 func StripBuff(Stat : CardModule.Stat) -> void:
 	if (Stat == CardModule.Stat.FIREPOWER):
 		FirePowerBuff = 1
@@ -162,6 +129,88 @@ func StripBuff(Stat : CardModule.Stat) -> void:
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 
+#---------------------------------------------------
+func CleanseDebuffs() -> void:
+	FirePowerDeBuff = 0
+	SpeedDeBuff = 0
+	DefDebuff = 0
+	RemoveMandatoryTarget()
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func CleansePassives() -> void:
+	PassivesCleansed.emit()
+
+#---------------------------------------------------
+func BuffFirePower(Amm : float, Turns : int = 2) -> void:
+	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
+	FirePowerBuff += Amm - 1
+	FirePowerBuffTime = Turns
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func BuffNextAttack(Amm : float, AttackAmm : int = 1) -> void:
+	FirePowerAttackBuff += Amm - 1
+	FirePowerAttackBuffTime = AttackAmm
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func DeBuffFirePower(Amm : float, Turns : int = 2) -> void:
+	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
+	FirePowerDeBuff += Amm - 1
+	FirePowerDeBuffTime = Turns
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func BuffSpeed(Amm : float, Turns : int = 2) -> void:
+	SpeedBuff += Amm - 1
+	SpeedBuffTime = Turns
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func DeBuffSpeed(Amm : float, Turns : int = 2) -> void:
+	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
+	SpeedDeBuff += Amm
+	SpeedDeBuffTime = Turns
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func PermaBuffSpeed(Amm : float) -> void:
+	PermaSpeedBuff += Amm - 1
+	if (ShipViz != null):
+		ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func PermaDeBuffSpeed(Amm : float) -> void:
+	PermaSpeedDebuff += Amm
+	if (ShipViz != null):
+		ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func BuffDefence(Amm : float, Turns : int = 2) -> void:
+	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
+	DefBuff += Amm
+	DefBuffTime = Turns
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
+func DeBuffDefence(Amm : float, Turns : int = 2) -> void:
+	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
+	DefDebuff += Amm
+	DefDeBuffTime = Turns
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+
+#---------------------------------------------------
 func CauseFire(Instigator : BattleShipStats) -> void:
 	if (IsOnFire):
 		TurnsOnFire += 1
@@ -172,92 +221,41 @@ func CauseFire(Instigator : BattleShipStats) -> void:
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 
+#---------------------------------------------------
 func CombustFire() -> void:
 	IsOnFire = false
 	TurnsOnFire = 0
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 
+#---------------------------------------------------
+##A ship becomes severly brunt after 3 turns causing extra damage
+func IsSeverelyBurnt() -> bool:
+	return TurnsOnFire > 3
+
+#---------------------------------------------------
+func GetFireDamage() -> float:
+	var Dmg = 0
+	if (IsOnFire):
+		Dmg += 10
+		if (IsSeverelyBurnt()):
+			Dmg += 20
+	return Dmg
+
+#---------------------------------------------------
 func SetEnergy(newEnergy : int) -> void:
 	var dif = newEnergy - Energy
 	Energy = newEnergy
 	EnergyChanged.emit(self, dif)
 
+#---------------------------------------------------
 func SetReserves(newReserves : int) -> void:
 	var dif = newReserves - EnergyReserves
 	EnergyReserves = min(10, newReserves)
 	ReservesChanged.emit(self, dif)
 
-func BuffFirePower(Amm : float, Turns : int = 2) -> void:
-	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
-	FirePowerBuff += Amm - 1
-	FirePowerBuffTime = Turns
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func BuffNextAttack(Amm : float, AttackAmm : int = 1) -> void:
-	FirePowerAttackBuff += Amm - 1
-	FirePowerAttackBuffTime = AttackAmm
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func DeBuffFirePower(Amm : float, Turns : int = 2) -> void:
-	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
-	FirePowerDeBuff += Amm - 1
-	FirePowerDeBuffTime = Turns
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func BuffSpeed(Amm : float, Turns : int = 2) -> void:
-	SpeedBuff += Amm - 1
-	SpeedBuffTime = Turns
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func PermaBuffSpeed(Amm : float) -> void:
-	PermaSpeedBuff += Amm - 1
-	if (ShipViz != null):
-		ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func CleanseDebuffs() -> void:
-	FirePowerDeBuff = 0
-	SpeedDeBuff = 0
-	DefDebuff = 0
-	RemoveMandatoryTarget()
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func CleansePassives() -> void:
-	PassivesCleansed.emit()
-
-func DeBuffSpeed(Amm : float, Turns : int = 2) -> void:
-	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
-	SpeedDeBuff += Amm
-	SpeedDeBuffTime = Turns
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func PermaDeBuffSpeed(Amm : float) -> void:
-	PermaSpeedDebuff += Amm
-	if (ShipViz != null):
-		ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func BuffDefence(Amm : float, Turns : int = 2) -> void:
-	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
-	DefBuff += Amm
-	DefBuffTime = Turns
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-
-func DeBuffDefence(Amm : float, Turns : int = 2) -> void:
-	#buffs are usually 1.2 or 1.3 so we keep the 0.2 and add it
-	DefDebuff += Amm
-	DefDeBuffTime = Turns
-	ShipViz.Refresh()
-	StatsBuffed.emit()
-
+#---------------------------------------------------
+##Damage function for ship. Handles fire causing, shield damage absorbtion
 func DamageShip(Amm : float, direct : bool, ShouldCauseFire : bool = false, SkipShield : bool = false, Instigator : BattleShipStats = null) -> void:
 	var Dmg = Amm
 	var shieldDmg : float
@@ -284,6 +282,15 @@ func DamageShip(Amm : float, direct : bool, ShouldCauseFire : bool = false, Skip
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 
+#---------------------------------------------------
+func ShieldShip(Amm : float) -> void:
+	Shield = min(Shield + Amm, MaxShield)
+	ShipViz.Refresh()
+	StatsBuffed.emit()
+	ShieldChanged.emit(Shield)
+
+#---------------------------------------------------
+##Called once on each ship after a turn has passed. Progressing buff/debuff durations and removing expired ones.
 func UpdateBuffs() -> Array[String]:
 	var ExpiredBuffs : Array[String]
 	FirePowerBuffTime = max(0, FirePowerBuffTime - 1)
@@ -314,17 +321,21 @@ func UpdateBuffs() -> Array[String]:
 		DefDebuff = 0
 		ExpiredBuffs.append("DeDef")
 	if (MandatoryTargetTime == 0 and MandatoryTarget):
-		MandatoryTarget = null
+		RemoveMandatoryTarget()
 		ExpiredBuffs.append("Taunt")
 	
-	if (BlockedCardTypeTime > 0):
-		ExpiredBuffs.append("Blocked {0}".format(CardStats.CardType.values()[BlockedCardType]))
+	if (BlockedCardTypeTime == 1):
+		ExpiredBuffs.append("Blocked {0}".format(CardStats.CardType.keys()[BlockedCardType]))
+		ShipViz.ClearBlock()
+		
 	BlockedCardTypeTime = max(0, BlockedCardTypeTime - 1)
 	
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 	return ExpiredBuffs
 
+#---------------------------------------------------
+##Called after an attack has happened to progress buffs/debuffs tied to a specific attack ammount
 func UpdateAttackBuffs() -> Array[String]:
 	var ExpiredBuffs : Array[String]
 	FirePowerAttackBuffTime = max(0, FirePowerAttackBuffTime - 1)
@@ -339,6 +350,7 @@ func UpdateAttackBuffs() -> Array[String]:
 	StatsBuffed.emit()
 	return ExpiredBuffs
 
+#---------------------------------------------------
 func GetStat(stat : CardModule.Stat) -> float:
 	var statValue : float = 0
 	match (stat):
@@ -352,17 +364,46 @@ func GetStat(stat : CardModule.Stat) -> float:
 			statValue = GetWeight()
 	return statValue
 
+#---------------------------------------------------
 func GetFirePower() -> float:
 	return FirePower * (FirePowerBuff - FirePowerDeBuff) * (FirePowerAttackBuff - FirePowerAttackDebuff)
 
+#---------------------------------------------------
 func GetSpeed() -> float:
 	return Speed * (SpeedBuff - SpeedDeBuff) * (PermaSpeedBuff - PermaSpeedDebuff)
 
+#---------------------------------------------------
 func GetDef() -> float:
 	return Def + (DefBuff - DefDebuff)
 
+#---------------------------------------------------
 func GetWeight() -> float:
 	return Weight
 
+#---------------------------------------------------
 func HasDebuff() -> bool:
 	return DefDebuff > 0 or SpeedDeBuff > 0 or FirePowerDeBuff > 0
+
+#---------------------------------------------------
+func GetCopy() -> BattleShipStats:
+	var newStats = BattleShipStats.new()
+	newStats.Name = Name
+	newStats.ShipIcon = ShipIcon
+	newStats.col = col
+	newStats.pallete = pallete
+	newStats.cardFightIcons.append_array(cardFightIcons)
+	newStats.CaptainIcon = CaptainIcon
+
+	newStats.Funds = Funds
+	newStats.Convoy = Convoy
+	newStats.Cards = Cards.duplicate()
+
+	#STATS
+	newStats.Weight = Weight
+	newStats.CurrentHull = CurrentHull
+	newStats.Hull = Hull
+	newStats.MaxShield = MaxShield
+	newStats.FirePower = FirePower
+	newStats.Speed = Speed
+	newStats.Friendly = Friendly
+	return newStats

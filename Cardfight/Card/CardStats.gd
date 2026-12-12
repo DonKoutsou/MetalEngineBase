@@ -63,12 +63,13 @@ func GetCost() -> int:
 	return max(0, Energy - EnergyReduction)
 
 #-------------------------------------------------------
-func GetCardName() ->String:
+func GetCardName(upper : bool = false) ->String:
 	var n : String = CardName
 	if (AllowTier):
 		for g in Tier:
 			n += "+"
-
+	if (upper):
+		n = n.to_upper()
 	if (PutOnTop):
 		n = "[color=#ffc315]SW[/color] " + n
 	return n

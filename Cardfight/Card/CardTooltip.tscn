@@ -1,5 +1,7 @@
 [gd_scene format=3 uid="uid://xuequw4xcwgf"]
 
+[ext_resource type="StyleBox" uid="uid://b3a1alk3emcjq" path="res://MetalEngineBase/Theme/TooltipTopPanel.tres" id="1_femxi"]
+
 [node name="PanelContainer" type="PanelContainer" unique_id=861191945]
 z_index = 1
 offset_right = 318.0
@@ -7,6 +9,7 @@ offset_bottom = 8.0
 size_flags_horizontal = 0
 size_flags_vertical = 0
 mouse_filter = 2
+theme_override_styles/panel = ExtResource("1_femxi")
 
 [node name="Label" type="RichTextLabel" parent="." unique_id=442661117]
 layout_mode = 2
