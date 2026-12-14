@@ -76,7 +76,7 @@ func SetUpStats() -> void:
 		if (g is ShipPart):
 			itemDisposition[g.disp] += g.DispositionAmm
 			for st : ShipPartUpgrade in g.Upgrades:
-				_GetStat(st.UpgradeName).AddShipPartBuff(st)
+				_GetStat(st.UpgradeName).AddShipPartBuff(st.duplicate())
 				#_GetStat(st.UpgradeName).AddShipPartPenalty(st.PenaltyAmmount)
 				FullyRefilStat(st.UpgradeName)
 
@@ -103,6 +103,7 @@ func GetBattleStats() -> BattleShipStats:
 	var MaxShield = GetStatBaseValue(STAT_CONST.STATS.MAX_SHIELD)
 	
 	var data : HullData = GetHullData()
+	stats.hullData = hullData
 	stats.ShipIcon = data.hullTexture
 	stats.col = col
 	stats.pallete = data.hull_Pallete
@@ -112,22 +113,24 @@ func GetBattleStats() -> BattleShipStats:
 	var c : Array[CardStats]
 	for g in StartingItems:
 		if (g is ShipPart):
-			for up : ShipPartUpgrade in g.Upgrades:
-				if (up.UpgradeName == STAT_CONST.STATS.HULL):
-					Hull += up.UpgradeAmmount
-					Hull -= up.PenaltyAmmount
-				if (up.UpgradeName == STAT_CONST.STATS.WEIGHT):
-					Weight += up.UpgradeAmmount
-					Weight -= up.PenaltyAmmount
-				if (up.UpgradeName == STAT_CONST.STATS.THRUST):
-					Thrust += up.UpgradeAmmount
-					Thrust -= up.PenaltyAmmount
-				if (up.UpgradeName == STAT_CONST.STATS.FIREPOWER):
-					Fp += up.UpgradeAmmount
-					Fp -= up.PenaltyAmmount
-				if (up.UpgradeName == STAT_CONST.STATS.MAX_SHIELD):
-					MaxShield += up.UpgradeAmmount
-					MaxShield -= up.PenaltyAmmount
+			var itemBattleStats = g.GetBattleStats()
+			stats.shipParts.append(itemBattleStats)
+			#for up : ShipPartUpgrade in g.Upgrades:
+				#if (up.UpgradeName == STAT_CONST.STATS.HULL):
+					#Hull += up.UpgradeAmmount
+					#Hull -= up.PenaltyAmmount
+				#if (up.UpgradeName == STAT_CONST.STATS.WEIGHT):
+					#Weight += up.UpgradeAmmount
+					#Weight -= up.PenaltyAmmount
+				#if (up.UpgradeName == STAT_CONST.STATS.THRUST):
+					#Thrust += up.UpgradeAmmount
+					#Thrust -= up.PenaltyAmmount
+				#if (up.UpgradeName == STAT_CONST.STATS.FIREPOWER):
+					#Fp += up.UpgradeAmmount
+					#Fp -= up.PenaltyAmmount
+				#if (up.UpgradeName == STAT_CONST.STATS.MAX_SHIELD):
+					#MaxShield += up.UpgradeAmmount
+					#MaxShield -= up.PenaltyAmmount
 					
 		if (g is AmmoItem and !HasWeapon(g.WType)):
 			continue
@@ -156,6 +159,16 @@ func GetBattleStats() -> BattleShipStats:
 	stats.Convoy = false
 	stats.MaxShield = MaxShield
 	return stats
+
+func GetFirepower() -> float:
+	var Fp = GetStatBaseValue(STAT_CONST.STATS.FIREPOWER)
+	for g in StartingItems:
+		if (g is ShipPart):
+			for up : ShipPartUpgrade in g.Upgrades:
+				if (up.UpgradeName == STAT_CONST.STATS.FIREPOWER):
+					Fp += up.UpgradeAmmount
+					Fp -= up.PenaltyAmmount
+	return Fp
 
 func GetFuelStats() -> Dictionary:
 	var FuelStats = {
@@ -276,8 +289,8 @@ func GetStatShipPartDamage(StatN : STAT_CONST.STATS) -> float:
 func GetStatFinalValue(StatN : STAT_CONST.STATS) -> float:
 	return _GetStat(StatN).GetFinalValue()
 			
-func GetStatCurrentValue(StatN : STAT_CONST.STATS) -> float:
-	return _GetStat(StatN).GetCurrentValue(HasInventory())
+func GetStatCurrentValue(StatN : STAT_CONST.STATS, includeParts : bool = true) -> float:
+	return _GetStat(StatN).GetCurrentValue(includeParts)
 
 func CopyStats(Cpt : Captain) -> void:
 	CaptainName = Cpt.CaptainName
@@ -297,23 +310,27 @@ func CopyStats(Cpt : Captain) -> void:
 		
 func IsResourceFull(StatN : STAT_CONST.STATS) -> bool:
 	var stat = _GetStat(StatN)
-	return stat.GetCurrentValue(HasInventory()) == stat.GetFinalValue()
+	return stat.GetCurrentValue(true) == stat.GetFinalValue()
 
 func RefillResource(StatN : STAT_CONST.STATS, RefillAmm : float) -> void:
-	_GetStat(StatN).RefilCurrentValue(RefillAmm, HasInventory())
+	_GetStat(StatN).RefilCurrentValue(RefillAmm, true)
 	StatChanged.emit(StatN)
 
 func FullyRefilAll() -> void:
 	for g in CaptainStats:
-		g.ForceMaxValue(HasInventory())
+		g.ForceMaxValue(true)
 		StatChanged.emit(g.StatName)
 
 func FullyRefilStat(StatN : STAT_CONST.STATS) -> void:
-	_GetStat(StatN).ForceMaxValue(HasInventory())
+	_GetStat(StatN).ForceMaxValue(true)
 	StatChanged.emit(StatN)
 	
 func ConsumeResource(StatN : STAT_CONST.STATS, Consumption : float) -> void:
-	_GetStat(StatN).ConsumeResource(Consumption, HasInventory())
+	_GetStat(StatN).ConsumeResource(Consumption, true)
+	StatChanged.emit(StatN)
+
+func ConsumeBaseResource(StatN : STAT_CONST.STATS, Consumption : float) -> void:
+	_GetStat(StatN).ConsumeResource(Consumption, false)
 	StatChanged.emit(StatN)
 
 func OnShipPartAddedToInventory(It : ShipPart) -> void:

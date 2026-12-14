@@ -4,6 +4,7 @@
 [ext_resource type="StyleBox" uid="uid://elcf43aevshf" path="res://MetalEngineBase/Inventory/InventoryBoxNormal.tres" id="2_xojqn"]
 [ext_resource type="StyleBox" uid="uid://cvi8gchh1oopn" path="res://MetalEngineBase/Inventory/InventoryBoxPressed.tres" id="3_my7nm"]
 [ext_resource type="StyleBox" uid="uid://ca8x8llgaf2yu" path="res://MetalEngineBase/Inventory/InventoryBoxHover.tres" id="4_0gm1e"]
+[ext_resource type="Texture2D" uid="uid://f4e7oqn16jkb" path="res://MetalEngineBase/Assets/cracked-disc.png" id="5_fi0v3"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3xrnb"]
 bg_color = Color(0.0991728, 0.182517, 0.188478, 1)
@@ -15,6 +16,18 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 1
 anti_aliasing_size = 3.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_fi0v3"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_fi0v3"]
+bg_color = Color(1, 0.7647059, 0.08235294, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+shadow_size = 4
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_708pr"]
 content_margin_left = 3.0
@@ -32,7 +45,7 @@ corner_radius_top_right = 2
 corner_radius_bottom_right = 2
 corner_radius_bottom_left = 2
 
-[node name="InventoryBox" type="PanelContainer" unique_id=1449330592 node_paths=PackedStringArray("Butto", "txt", "AmmountLabel")]
+[node name="InventoryBox" type="PanelContainer" unique_id=1449330592 node_paths=PackedStringArray("Butto", "txt", "AmmountLabel", "DamagedTexture", "ConditionBar")]
 custom_minimum_size = Vector2(125, 80)
 anchors_preset = 15
 anchor_right = 1.0
@@ -49,6 +62,8 @@ script = ExtResource("1_1cx5j")
 Butto = NodePath("ItemButton")
 txt = NodePath("ItemButton/HBoxContainer/ItemName")
 AmmountLabel = NodePath("ItemButton/HBoxContainer/PanelContainer/Label")
+DamagedTexture = NodePath("ItemButton/TextureRect2")
+ConditionBar = NodePath("ItemButton/HBoxContainer/ProgressBar")
 
 [node name="ItemButton" type="Button" parent="." unique_id=1170581497 groups=["DigitalButtons"]]
 layout_mode = 2
@@ -75,7 +90,6 @@ grow_vertical = 2
 stretch_mode = 3
 
 [node name="HBoxContainer" type="HBoxContainer" parent="ItemButton" unique_id=1840622958]
-visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -85,6 +99,18 @@ grow_vertical = 2
 pivot_offset_ratio = Vector2(0.5, 0.5)
 alignment = 1
 
+[node name="ProgressBar" type="ProgressBar" parent="ItemButton/HBoxContainer" unique_id=1126997411]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_styles/background = SubResource("StyleBoxEmpty_fi0v3")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fi0v3")
+max_value = 1.0
+step = 0.001
+value = 1.0
+fill_mode = 3
+show_percentage = false
+
 [node name="ItemName" type="Label" parent="ItemButton/HBoxContainer" unique_id=2110085130]
 layout_mode = 2
 size_flags_horizontal = 3
@@ -92,7 +118,6 @@ size_flags_vertical = 1
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/line_spacing = 0
 theme_override_constants/outline_size = 4
-text = "adwdaw"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
@@ -101,6 +126,7 @@ minimum_font_size = 15
 maximum_font_size = 20
 
 [node name="PanelContainer" type="PanelContainer" parent="ItemButton/HBoxContainer" unique_id=1159467317]
+visible = false
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_708pr")
@@ -112,5 +138,20 @@ theme_override_font_sizes/font_size = 24
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="TextureRect2" type="TextureRect" parent="ItemButton" unique_id=508331686]
+visible = false
+modulate = Color(1, 0.45000005, 0, 1)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -23.0
+offset_top = 5.0
+offset_right = -5.0
+offset_bottom = 23.0
+grow_horizontal = 0
+texture = ExtResource("5_fi0v3")
+expand_mode = 1
 
 [connection signal="pressed" from="ItemButton" to="." method="_On_Item_Pressed"]

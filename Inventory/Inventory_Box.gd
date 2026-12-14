@@ -5,6 +5,8 @@ class_name Inventory_Box
 @export var Butto : Button
 @export var txt : Label
 @export var AmmountLabel : Label
+@export var DamagedTexture : TextureRect
+@export var ConditionBar : ProgressBar
 
 var box : Inventory_Box_Res
 var allowDissable : bool = true
@@ -15,10 +17,20 @@ func Initialise(boxRes : Inventory_Box_Res):
 	box = boxRes
 	box.AmmChanged.connect(UpdateAmm)
 	box.ItemChanged.connect(_UpdateItemIcon)
-	
+	DamagedTexture.visible = false
+	ConditionBar.visible = false
 	if (box._ContentAmmout > 0):
 		_UpdateItemIcon(box._ContainedItem)
 		UpdateAmm(box._ContentAmmout)
+		if (box._ContainedItem is ShipPart):
+			_UpdateItemCondition(box._ContainedItem)
+
+func InitialiseBattleStats(shipPartStats : BattleShipPartStats) -> void:
+	_UpdateItemIcon(shipPartStats.OriginalPart)
+	_UpdateItemConditionValue(shipPartStats.GetPartConditionNormalised())
+	Butto.disabled = true
+	Butto.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_UpdateAmmountLabel(1)
 
 func _ready() -> void:
 	if (Engine.is_editor_hint()):
@@ -35,12 +47,12 @@ func _exit_tree() -> void:
 func UpdateAmm(newAmm : int) -> void:
 	
 	if (newAmm <= 0):
-		$ItemButton/HBoxContainer.hide()
+		#$ItemButton/HBoxContainer.hide()
 		if (allowDissable):
 			Butto.disabled = true
 			Butto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	else:
-		$ItemButton/HBoxContainer.show()
+		#$ItemButton/HBoxContainer.show()
 		if (allowDissable):
 			Butto.mouse_filter = Control.MOUSE_FILTER_PASS
 			Butto.disabled = false
@@ -57,13 +69,27 @@ func _UpdateAmmountLabel(newAmm : int) -> void:
 func Enable() -> void:
 	Butto.disabled = false
 	Butto.mouse_filter = Control.MOUSE_FILTER_PASS
-	
+
+func _UpdateItemCondition(it : ShipPart) -> void:
+	var condition = it.GetPartConditionNormalised()
+	#DamagedTexture.visible = condition != 1
+	ConditionBar.visible = condition != 1
+	ConditionBar.value = condition
+
+func _UpdateItemConditionValue(value : float) -> void:
+	#DamagedTexture.visible = value != 1
+	ConditionBar.visible = value != 1
+	ConditionBar.value = value
+
 func _UpdateItemIcon(it : Item) -> void:
 	if (it):
 		txt.text = it.GetItemName()
 		Butto.disabled = false
 	else:
 		txt.text = ""
+
+func CustomText(t : String) -> void:
+	txt.text = t
 
 func _On_Item_Pressed() -> void:
 	ItemSelected.emit(box)

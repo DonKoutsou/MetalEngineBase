@@ -50,6 +50,13 @@ func Damage(amm : float) -> bool:
 	
 	return newCondition == 0
 
+func ApplyBattleStats(stats : Array[ShipPartUpgrade]) -> void:
+	for g in Upgrades:
+		for z in stats:
+			if (g.UpgradeName == z.UpgradeName):
+				g.Condition = z.Condition
+				g.CurrentValue = z.CurrentValue
+
 func Repair(amm : float) -> void:
 	for g in Upgrades:
 		if (g.UpgradeName == STAT_CONST.STATS.HULL):
@@ -126,7 +133,14 @@ func GetWorkshopItemDesc() -> String:
 		UpNames += "\n[color=#{4}]{0}[/color] : {3} {1} {2}".format([UpName, UpAmm, STAT_CONST.GetStatMetric(Upgrades[g].UpgradeName), UpSymbol, Col])
 	return PartTypeString + DispText + UpNames
 
-
+func GetBattleStats() -> BattleShipPartStats:
+	var stats : BattleShipPartStats = BattleShipPartStats.new()
+	for g in Upgrades:
+		stats.Upgrades.append(g.duplicate())
+	
+	stats.OriginalPart = self
+	
+	return stats
 
 enum ShipPartType{
 	INVENTORY,

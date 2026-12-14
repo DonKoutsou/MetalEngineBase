@@ -159,15 +159,11 @@ func ShowInvetory() -> void:
 		return
 	var shipInventoryScene : PackedScene = load(InventoryScene)
 	ShipInventory = shipInventoryScene.instantiate()
-	var inventoryParent = InputScroll.new()
-	inventoryParent.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	inventoryParent.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	inventoryParent.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	$PanelContainer.add_child(inventoryParent)
-	inventoryParent.add_child(ShipInventory)
+	$PanelContainer.add_child(ShipInventory)
+
 	ShipInventory.InitialiseInventory(CurrentlyShownCaptain)
 	ShipInventory.BoxSelected.connect(_on_inventory_interface_box_selected)
-	transitionToPanel(inventoryParent)
+	transitionToPanel(ShipInventory)
 
 func ShowDisposition() -> void:
 	if (DispositionScreen != null):

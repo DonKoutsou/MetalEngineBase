@@ -1,10 +1,11 @@
 ##Ship data container used durring card fights. Once cardfight is over, stats are returned to overworld and applied to ship
-extends Resource
+extends RefCounted
 
 class_name BattleShipStats
 
 var Name : String
 
+var hullData : String
 var ShipIcon : String
 var col : int #Row in color pallete
 var pallete : String
@@ -28,6 +29,8 @@ var CurrentHull : float
 var Hull : float
 var Shield : float
 var MaxShield : float
+
+var shipParts : Array[BattleShipPartStats] = []
 
 var FirePower : float
 var FirePowerBuff : float = 1
@@ -90,6 +93,15 @@ func SetBlockedCardType(type : CardStats.CardType, cardOrigin : CardStats, turns
 	if (ShipViz != null):
 		ShipViz.BlockAdded(cardOrigin)
 		ShipViz.Refresh()
+
+func GetStatText() -> String:
+	var t : String = ""
+	t += "[color=#{2}]HULL[/color] : {0}/{1}   ".format([snappedf(GetCurrentHull(), 0.1), snappedf(GetMaxHull(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.DEFENCE).to_html()])
+	t += "[color=#{1}]FIREPOWER[/color] : {0}   ".format([snappedf(GetFirePower(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.FIREPOWER).to_html()])
+	t += "[color=#{1}]SPEED[/color] : {0}   ".format([snappedf(GetSpeed(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.SPEED).to_html()])
+	t += "[color=#{1}]WEIGHT[/color] : {0}   ".format([snappedf(GetWeight(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.WEIGHT).to_html()])
+	t += "[color=#{1}]DEFENCE[/color] : {0}".format([snappedf(GetDef(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.DEFENCE).to_html()])
+	return t.replace(".0", "")
 
 #---------------------------------------------------
 ##MANDATORY TARGET
@@ -272,19 +284,50 @@ func DamageShip(Amm : float, direct : bool, ShouldCauseFire : bool = false, Skip
 	
 	Dmg -= min(1, Amm * GetDef())
 	
-	CurrentHull -= Dmg
+	var shipPartWeights : PackedFloat32Array = []
+	var parts : Array[BattleShipPartStats] = shipParts.duplicate()
+	for g in parts:
+		shipPartWeights.append(g.GetPartCondition()) #Use condition as weight, to apply damage to the most healthy ship parts more frequently
+	
+	var currentHull = CurrentHull
+	shipPartWeights.append(currentHull * 2) #Hull should have bigger chance to be hit
+	
+	var remainingDamage : float = Dmg
+	
+	while (remainingDamage > 0 and parts.size() > 1):
+		var index = Rand.InstanceRandom.RandWeighted(shipPartWeights)
+		if (index >= parts.size()):
+			var damageAmm = min(min(Rand.InstanceRandom.RandFRange(5 ,20), remainingDamage), currentHull) #Damage between 5 and 20
+			currentHull -= damageAmm
+			shipPartWeights[index] = currentHull * 2 #Hull should have bigger chance to be hit
+			CurrentHull -= damageAmm
+			remainingDamage -= damageAmm
+		else:
+			var shipPartToDamage = parts[index]
+			var damageAmm = min(min(Rand.InstanceRandom.RandFRange(5 ,20), remainingDamage), shipPartToDamage.GetPartCondition()) #Damage between 5 and 20
+			if (damageAmm == 0):
+				parts.remove_at(index)
+			else:
+				if (shipPartToDamage.Damage(damageAmm)):
+					parts.remove_at(index)
+					#Cpt.GetCharacterInventory().RemoveItem(shipPartToDamage)
+				else:
+					shipPartWeights[index] -= damageAmm
+				remainingDamage -= damageAmm
+	
+	if (remainingDamage > 0):
+		CurrentHull -= remainingDamage
 	
 	if (ShouldCauseFire):
 		CauseFire(Instigator)
 		
 	ShipDamaged.emit(Dmg, shieldDmg, Instigator, direct)
-	
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 
 #---------------------------------------------------
 func ShieldShip(Amm : float) -> void:
-	Shield = min(Shield + Amm, MaxShield)
+	Shield = min(Shield + Amm, MaxShield + GetShipPartStat(STAT_CONST.STATS.MAX_SHIELD))
 	ShipViz.Refresh()
 	StatsBuffed.emit()
 	ShieldChanged.emit(Shield)
@@ -364,13 +407,48 @@ func GetStat(stat : CardModule.Stat) -> float:
 			statValue = GetWeight()
 	return statValue
 
-#---------------------------------------------------
-func GetFirePower() -> float:
-	return FirePower * (FirePowerBuff - FirePowerDeBuff) * (FirePowerAttackBuff - FirePowerAttackDebuff)
+func GetRemainingHullNormalised() -> float:
+	var h = Hull + GetShipPartStat(STAT_CONST.STATS.HULL)
+	return h / CurrentHull
 
 #---------------------------------------------------
+func GetFirePower() -> float:
+	var fP = FirePower + GetShipPartStat(STAT_CONST.STATS.FIREPOWER)
+	return fP * (FirePowerBuff - FirePowerDeBuff) * (FirePowerAttackBuff - FirePowerAttackDebuff)
+
+func GetMaxShield() -> float:
+	return MaxShield + GetShipPartStat(STAT_CONST.STATS.MAX_SHIELD)
+
+func GetShipPartStat(stat : STAT_CONST.STATS) -> float:
+	var statValue = 0
+	for g in shipParts:
+		for up : ShipPartUpgrade in g.Upgrades:
+			if (up.UpgradeName == stat):
+				statValue += up.CurrentValue
+				statValue -= up.PenaltyAmmount
+	return statValue
+
+func GetShipPartMaxStat(stat : STAT_CONST.STATS) -> float:
+	var statValue = 0
+	for g in shipParts:
+		for up : ShipPartUpgrade in g.Upgrades:
+			if (up.UpgradeName == stat):
+				statValue += up.UpgradeAmmount
+				statValue -= up.PenaltyAmmount
+	return statValue
+#---------------------------------------------------
 func GetSpeed() -> float:
-	return Speed * (SpeedBuff - SpeedDeBuff) * (PermaSpeedBuff - PermaSpeedDebuff)
+	#(Cpt.GetStatCurrentValue(STAT_CONST.STATS.THRUST) * 1000) / Cpt.GetStatFinalValue(STAT_CONST.STATS.WEIGHT)
+	var thrust = GetShipPartStat(STAT_CONST.STATS.THRUST)
+	var weight = GetWeight()
+	var sp = Speed + ((thrust * 1000) / weight)
+	return sp * (SpeedBuff - SpeedDeBuff) * (PermaSpeedBuff - PermaSpeedDebuff)
+
+func GetCurrentHull() -> float:
+	return CurrentHull + GetShipPartStat(STAT_CONST.STATS.HULL)
+
+func GetMaxHull() -> float:
+	return Hull + GetShipPartMaxStat(STAT_CONST.STATS.HULL)
 
 #---------------------------------------------------
 func GetDef() -> float:
@@ -378,7 +456,7 @@ func GetDef() -> float:
 
 #---------------------------------------------------
 func GetWeight() -> float:
-	return Weight
+	return Weight + GetShipPartStat(STAT_CONST.STATS.WEIGHT)
 
 #---------------------------------------------------
 func HasDebuff() -> bool:
@@ -403,7 +481,7 @@ func GetCopy() -> BattleShipStats:
 	newStats.CurrentHull = CurrentHull
 	newStats.Hull = Hull
 	newStats.MaxShield = MaxShield
-	newStats.FirePower = FirePower
-	newStats.Speed = Speed
+	for g : BattleShipPartStats in shipParts:
+		newStats.shipParts.append(g.GetCopy())
 	newStats.Friendly = Friendly
 	return newStats

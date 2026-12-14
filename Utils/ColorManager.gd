@@ -16,6 +16,17 @@ static var COLORS : Array[Color] = [
 	Color(0.48, 0.515, 1.0, 1.0)
 ]
 
+static func GetColorForStat(stat : CardModule.Stat) -> Color:
+	if (stat == CardModule.Stat.FIREPOWER):
+		return Color("f35033")
+	else : if (stat == CardModule.Stat.SPEED):
+		return Color("308a4d")
+	else : if (stat == CardModule.Stat.DEFENCE):
+		return Color("7bb0b4")
+	else : if (stat == CardModule.Stat.WEIGHT):
+		return Color("828dff")
+	return Color(1,1,1)
+	
 static var CurrentColor : int = 3:
 	set(value):
 		CurrentColor = value
