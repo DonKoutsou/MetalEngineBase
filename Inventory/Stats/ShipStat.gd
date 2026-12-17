@@ -5,9 +5,9 @@ class_name ShipStat
 @export var StatName : STAT_CONST.STATS
 #@export var StatName : String
 @export var StatBase : float
-@export var StatShipPartBuff : Array[ShipPartUpgrade]
-@export var StatShipPartPenalty : float
-@export var CurrentValue : float
+var StatShipPartBuff : Array[ShipPartUpgrade]
+var StatShipPartPenalty : float
+var CurrentValue : float
 
 #------------------------------------------
 func GetStatName() -> STAT_CONST.STATS:
@@ -87,7 +87,18 @@ func RefilCurrentValue(RefAmmount : float, includeParts : bool) -> void:
 		var ammToAdd = min(g.UpgradeAmmount - g.CurrentValue, remainingRefill)
 		g.CurrentValue += ammToAdd
 		remainingRefill -= ammToAdd
+
+func SetStatCurrentValue(newValue : float, includeParts : bool) -> void:
+	CurrentValue = min(newValue, StatBase)
+	var remainingRefill : float = newValue - CurrentValue
 	
+	if (remainingRefill == 0 or !includeParts):
+		return
+	for g in StatShipPartBuff:
+		var ammToAdd = min(g.UpgradeAmmount - g.CurrentValue, remainingRefill)
+		g.CurrentValue += ammToAdd
+		remainingRefill -= ammToAdd
+
 #------------------------------------------
 func ConsumeResource(Consumtion : float, includeParts : bool) -> void:
 	var remainingToConsume : float = Consumtion

@@ -96,11 +96,56 @@ func SetBlockedCardType(type : CardStats.CardType, cardOrigin : CardStats, turns
 
 func GetStatText() -> String:
 	var t : String = ""
-	t += "[color=#{2}]HULL[/color] : {0}/{1}   ".format([snappedf(GetCurrentHull(), 0.1), snappedf(GetMaxHull(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.DEFENCE).to_html()])
-	t += "[color=#{1}]FIREPOWER[/color] : {0}   ".format([snappedf(GetFirePower(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.FIREPOWER).to_html()])
-	t += "[color=#{1}]SPEED[/color] : {0}   ".format([snappedf(GetSpeed(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.SPEED).to_html()])
-	t += "[color=#{1}]WEIGHT[/color] : {0}   ".format([snappedf(GetWeight(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.WEIGHT).to_html()])
-	t += "[color=#{1}]DEFENCE[/color] : {0}".format([snappedf(GetDef(), 0.1), ColorManager.GetColorForStat(CardModule.Stat.DEFENCE).to_html()])
+	t += "[color=#{0}]HULL[/color]".format([ColorManager.GetColorForStat(CardModule.Stat.DEFENCE).to_html()])
+	t+= "\n"
+	t += "{0}/{1}".format([snappedf(GetCurrentHull(), 0.1), snappedf(GetMaxHull(), 0.1)])
+	t+= "\n\n"
+	t += "[color=#{0}]FIREPOWER[/color]".format([ColorManager.GetColorForStat(CardModule.Stat.FIREPOWER).to_html()])
+	t+= "\n"
+	t +=  "{0}".format([snappedf(GetFirePower(), 0.1)])
+	
+	if (FirePowerAttackBuff + FirePowerBuff > 2):
+		t += " [color=#308a4d](+{0})[/color] ".format([snappedf(FirePowerBuff + FirePowerAttackBuff - 2.0, 0.1)])
+	
+	if (FirePowerAttackDebuff + FirePowerDeBuff > 0):
+		t += " [color=#f35033]({0})[/color] ".format([snappedf(FirePowerDeBuff + FirePowerAttackDebuff, 0.1)])
+	
+	t+= "\n\n"
+	
+	t += "[color=#{0}]SPEED[/color]".format([ColorManager.GetColorForStat(CardModule.Stat.SPEED).to_html()])
+	t+= "\n"
+	t += "{0}".format([snappedf(GetSpeed(), 0.1)])
+	
+	var sp = GetSpeed(false)
+	var effect = (sp * (SpeedBuff - SpeedDeBuff)) - sp
+	var permaEffect = (sp * (PermaSpeedBuff - PermaSpeedDebuff)) - sp
+	
+	if (effect + permaEffect > 0):
+		t += " [color=#308a4d](+{0})[/color] ".format([snappedf(effect + permaEffect, 0.1)])
+	
+	if (effect + permaEffect < 0):
+		t += " [color=#f35033]({0})[/color] ".format([snappedf(effect + permaEffect, 0.1)])
+	
+	t+= "\n\n"
+	
+	t += "[color=#{0}]WEIGHT[/color]".format([ColorManager.GetColorForStat(CardModule.Stat.WEIGHT).to_html()])
+	t+= "\n"
+	t += "{0}".format([snappedf(GetWeight(), 0.1)])
+	
+	t+= "\n\n"
+	
+	t += "[color=#{0}]DEFENCE[/color]".format([ColorManager.GetColorForStat(CardModule.Stat.DEFENCE).to_html()])
+	t+= "\n"
+	t += "{0}".format([snappedf(GetDef(), 0.1)])
+	
+	if (DefBuff - DefDebuff > 0):
+		t += " [color=#308a4d](+{0})[/color] ".format([snappedf(DefBuff + DefDebuff, 0.1)])
+	
+	if (DefBuff - DefDebuff < 0):
+		t += " [color=#f35033]({0})[/color] ".format([snappedf(DefBuff + DefDebuff, 0.1)])
+	
+	
+	
 	return t.replace(".0", "")
 
 #---------------------------------------------------
@@ -437,12 +482,14 @@ func GetShipPartMaxStat(stat : STAT_CONST.STATS) -> float:
 				statValue -= up.PenaltyAmmount
 	return statValue
 #---------------------------------------------------
-func GetSpeed() -> float:
+func GetSpeed(includeBuffs : bool = true) -> float:
 	#(Cpt.GetStatCurrentValue(STAT_CONST.STATS.THRUST) * 1000) / Cpt.GetStatFinalValue(STAT_CONST.STATS.WEIGHT)
 	var thrust = GetShipPartStat(STAT_CONST.STATS.THRUST)
 	var weight = GetWeight()
 	var sp = Speed + ((thrust * 1000) / weight)
-	return sp * (SpeedBuff - SpeedDeBuff) * (PermaSpeedBuff - PermaSpeedDebuff)
+	if (includeBuffs):
+		return sp * (SpeedBuff - SpeedDeBuff) * (PermaSpeedBuff - PermaSpeedDebuff)
+	return sp
 
 func GetCurrentHull() -> float:
 	return CurrentHull + GetShipPartStat(STAT_CONST.STATS.HULL)

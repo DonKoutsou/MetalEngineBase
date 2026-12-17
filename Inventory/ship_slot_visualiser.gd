@@ -41,6 +41,7 @@ func ZoomUpdated() -> void:
 		g.pivot_offset_ratio = Vector2(0.5,0.5)
 		g.scale = Vector2(0.7,0.7) / cam.zoom.x
 	boxParent.update = true
+	
 
 var mouseIn : bool = false
 
@@ -178,12 +179,14 @@ func _input(event: InputEvent) -> void:
 		var newZoom = clamp(cam.zoom * Vector2(1 + 0.25, 1 + 0.25), Vector2(0.1, 0.1), Vector2(0.5,0.5))
 		if (newZoom != cam.zoom):
 			cam.zoom = newZoom
+			boxParent.ZoomChanged(500)
 			ZoomUpdated()
 		
 	if (event.is_action_pressed("ZoomOut")):
 		var newZoom = clamp(cam.zoom * Vector2(1 - 0.25, 1 - 0.25), Vector2(0.1, 0.1), Vector2(0.5,0.5))
 		if (newZoom != cam.zoom):
 			cam.zoom = newZoom
+			#boxParent.ZoomChanged(-500)
 			ZoomUpdated()
 		
 	if (event is InputEventMouseMotion):

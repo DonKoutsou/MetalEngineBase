@@ -20,9 +20,10 @@ var rad : float
 	#arrange()
 func _physics_process(delta: float) -> void:
 	if (update):
-		arrange()
-		update = false
-
+		if (arrange()):
+			update = false
+		else:
+			rad = max(get_child(0).scale.x * 200, rad + step_size * get_child(0).scale.x)
 
 func get_center() -> Vector2:
 	return Vector2.ZERO
@@ -83,7 +84,7 @@ func arrange() -> bool:
 					panels[j], angles[j]
 				)
 
-				if not rect_a.grow(separation).intersects(rect_b):
+				if not rect_a.grow(separation * panels[i].scale.x).intersects(rect_b):
 					continue
 
 				has_collision = true
@@ -113,34 +114,25 @@ func arrange() -> bool:
 
 func _get_panel_rect(panel: Control,angle: float) -> Rect2:
 
-	var panel_center = (get_center() + Vector2.from_angle(angle) * max(panel.scale.x * 200, ship_radius))
+	var panel_center = (get_center() + Vector2.from_angle(angle) * max(panel.scale.x * 200, rad))
 
 	return Rect2(panel_center - ((panel.size) * 0.5), panel.size * panel.scale)
 
 
-func _intersects_any(
-	rect: Rect2,
-	occupied: Array[Rect2]
-) -> bool:
-
-	for other in occupied:
-		if rect.grow(separation).intersects(other):
-			return true
-
-	return false
-
-func ResetSize() -> void:
+func ZoomChanged(change : float) -> void:
 	size = Vector2.ZERO
 	position = Vector2.ZERO
+	rad = max(ship_radius, rad - change)
 
 func _on_child_entered_tree(node: Node) -> void:
 	#call_deferred("ResetSize")
 	original_positions[node] = (node.position)
-	update = true
+	set_deferred("update", true)
+	#update = true
 	rad = ship_radius
 
 func _on_child_exiting_tree(node: Node) -> void:
 	#call_deferred("ResetSize")
 	original_positions.erase(node)
-	update = true
+	set_deferred("update", true)
 	rad = ship_radius

@@ -89,7 +89,7 @@ func GetItemDesc() -> String:
 			Col = "db2c36"
 		UpNames += "\n[color=#{3}]{0}[/color] : {2} {1}".format([UpName, UpAmm, UpSymbol, Col])
 		if (STAT_CONST.IsStatConditionAffected(Upgrades[g].UpgradeName)):
-			if (condition < 1.0):
+			if (condition < 1.0 and !is_equal_approx(condition, 1.0)):
 				var reducedAmm = snappedf(UpAmm - (UpAmm * condition), 0.1)
 				UpNames += " [color=#f35033]- {0}[/color]".format([reducedAmm])
 		
@@ -97,7 +97,7 @@ func GetItemDesc() -> String:
 
 	UpNames += "\n[color=#{3}]{0}[/color] : {2} {1}".format(["VALUE", Cost, "+", "ffc315"])
 	if (STAT_CONST.IsStatConditionAffected(STAT_CONST.STATS.VALUE)):
-		if (condition < 1.0):
+		if (condition < 1.0 and !is_equal_approx(condition, 1.0)):
 			var reducedAmm = snappedf(Cost - (Cost * condition), 0.1)
 			UpNames += " [color=#f35033]- {0}[/color]".format([reducedAmm])
 	UpNames += " " + STAT_CONST.GetStatMetric(STAT_CONST.STATS.VALUE)

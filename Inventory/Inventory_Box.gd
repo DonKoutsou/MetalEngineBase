@@ -64,7 +64,7 @@ func UpdateAmmNoDissable(newAmm : int) -> void:
 
 func _UpdateAmmountLabel(newAmm : int) -> void:
 	AmmountLabel.text = var_to_str(newAmm)
-	$ItemButton/HBoxContainer/PanelContainer.visible = newAmm > 1
+	$ItemButton/VBoxContainer/HBoxContainer/PanelContainer.visible = newAmm > 1
 
 func Enable() -> void:
 	Butto.disabled = false
@@ -73,13 +73,21 @@ func Enable() -> void:
 func _UpdateItemCondition(it : ShipPart) -> void:
 	var condition = it.GetPartConditionNormalised()
 	#DamagedTexture.visible = condition != 1
-	ConditionBar.visible = condition != 1
+	ConditionBar.visible = !is_equal_approx(condition, 1)
 	ConditionBar.value = condition
+	if (condition == 0):
+		modulate = Color(1,0,0)
+	else:
+		modulate = Color(1,1,1)
 
 func _UpdateItemConditionValue(value : float) -> void:
 	#DamagedTexture.visible = value != 1
 	ConditionBar.visible = value != 1
 	ConditionBar.value = value
+	if (value == 0):
+		modulate = Color(1.0, 0.29, 0.29, 1.0)
+	else:
+		modulate = Color(1,1,1)
 
 func _UpdateItemIcon(it : Item) -> void:
 	if (it):

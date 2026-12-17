@@ -316,6 +316,10 @@ func RefillResource(StatN : STAT_CONST.STATS, RefillAmm : float) -> void:
 	_GetStat(StatN).RefilCurrentValue(RefillAmm, true)
 	StatChanged.emit(StatN)
 
+func SetStatCurrentValue(StatN : STAT_CONST.STATS, newValue : float) -> void:
+	_GetStat(StatN).SetStatCurrentValue(newValue, true)
+	StatChanged.emit(StatN)
+	
 func FullyRefilAll() -> void:
 	for g in CaptainStats:
 		g.ForceMaxValue(true)
@@ -340,7 +344,7 @@ func OnShipPartAddedToInventory(It : ShipPart) -> void:
 		#_GetStat(Up.UpgradeName).AddShipPartPenalty(Up.PenaltyAmmount)
 		
 		#TODO fix this
-		RefillResource(Up.UpgradeName, Up.CurrentValue)
+		#RefillResource(Up.UpgradeName, Up.CurrentValue)
 	ShipPartChanged.emit(It)
 
 func OnShipPartHealed(It : ShipPart) -> void:

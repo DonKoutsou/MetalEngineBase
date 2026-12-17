@@ -4,6 +4,7 @@
 [ext_resource type="StyleBox" uid="uid://elcf43aevshf" path="res://MetalEngineBase/Inventory/InventoryBoxNormal.tres" id="2_xojqn"]
 [ext_resource type="StyleBox" uid="uid://cvi8gchh1oopn" path="res://MetalEngineBase/Inventory/InventoryBoxPressed.tres" id="3_my7nm"]
 [ext_resource type="StyleBox" uid="uid://ca8x8llgaf2yu" path="res://MetalEngineBase/Inventory/InventoryBoxHover.tres" id="4_0gm1e"]
+[ext_resource type="StyleBox" uid="uid://ci3yyoa54a17w" path="res://MetalEngineBase/Inventory/YellowPanel.tres" id="5_5jn5i"]
 [ext_resource type="Texture2D" uid="uid://f4e7oqn16jkb" path="res://MetalEngineBase/Assets/cracked-disc.png" id="5_fi0v3"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_3xrnb"]
@@ -29,22 +30,6 @@ border_color = Color(0, 0, 0, 1)
 border_blend = true
 shadow_size = 4
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_708pr"]
-content_margin_left = 3.0
-content_margin_top = 3.0
-content_margin_right = 3.0
-content_margin_bottom = 3.0
-bg_color = Color(0.0515312, 0.0690738, 0.0920171, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_blend = true
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
 [node name="InventoryBox" type="PanelContainer" unique_id=1449330592 node_paths=PackedStringArray("Butto", "txt", "AmmountLabel", "DamagedTexture", "ConditionBar")]
 custom_minimum_size = Vector2(125, 80)
 anchors_preset = 15
@@ -60,10 +45,10 @@ mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxFlat_3xrnb")
 script = ExtResource("1_1cx5j")
 Butto = NodePath("ItemButton")
-txt = NodePath("ItemButton/HBoxContainer/ItemName")
-AmmountLabel = NodePath("ItemButton/HBoxContainer/PanelContainer/Label")
+txt = NodePath("ItemButton/VBoxContainer/HBoxContainer/ItemName")
+AmmountLabel = NodePath("ItemButton/VBoxContainer/HBoxContainer/PanelContainer/Label")
 DamagedTexture = NodePath("ItemButton/TextureRect2")
-ConditionBar = NodePath("ItemButton/HBoxContainer/ProgressBar")
+ConditionBar = NodePath("ItemButton/VBoxContainer/ProgressBar")
 
 [node name="ItemButton" type="Button" parent="." unique_id=1170581497 groups=["DigitalButtons"]]
 layout_mode = 2
@@ -89,29 +74,20 @@ grow_horizontal = 2
 grow_vertical = 2
 stretch_mode = 3
 
-[node name="HBoxContainer" type="HBoxContainer" parent="ItemButton" unique_id=1840622958]
+[node name="VBoxContainer" type="VBoxContainer" parent="ItemButton" unique_id=175623647]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-pivot_offset_ratio = Vector2(0.5, 0.5)
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ItemButton/VBoxContainer" unique_id=1840622958]
+layout_mode = 2
+size_flags_vertical = 3
 alignment = 1
 
-[node name="ProgressBar" type="ProgressBar" parent="ItemButton/HBoxContainer" unique_id=1126997411]
-custom_minimum_size = Vector2(10, 0)
-layout_mode = 2
-size_flags_vertical = 1
-theme_override_styles/background = SubResource("StyleBoxEmpty_fi0v3")
-theme_override_styles/fill = SubResource("StyleBoxFlat_fi0v3")
-max_value = 1.0
-step = 0.001
-value = 1.0
-fill_mode = 3
-show_percentage = false
-
-[node name="ItemName" type="Label" parent="ItemButton/HBoxContainer" unique_id=2110085130]
+[node name="ItemName" type="Label" parent="ItemButton/VBoxContainer/HBoxContainer" unique_id=2110085130]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
@@ -125,19 +101,30 @@ resize_font_to_fit = true
 minimum_font_size = 15
 maximum_font_size = 20
 
-[node name="PanelContainer" type="PanelContainer" parent="ItemButton/HBoxContainer" unique_id=1159467317]
+[node name="PanelContainer" type="PanelContainer" parent="ItemButton/VBoxContainer/HBoxContainer" unique_id=1159467317]
 visible = false
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxFlat_708pr")
+theme_override_styles/panel = ExtResource("5_5jn5i")
 
-[node name="Label" type="Label" parent="ItemButton/HBoxContainer/PanelContainer" unique_id=834797717]
+[node name="Label" type="Label" parent="ItemButton/VBoxContainer/HBoxContainer/PanelContainer" unique_id=834797717]
 layout_mode = 2
 size_flags_vertical = 1
 theme_override_font_sizes/font_size = 24
 text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ProgressBar" type="ProgressBar" parent="ItemButton/VBoxContainer" unique_id=1126997411]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_styles/background = SubResource("StyleBoxEmpty_fi0v3")
+theme_override_styles/fill = SubResource("StyleBoxFlat_fi0v3")
+max_value = 1.0
+step = 0.001
+value = 1.0
+show_percentage = false
 
 [node name="TextureRect2" type="TextureRect" parent="ItemButton" unique_id=508331686]
 visible = false
