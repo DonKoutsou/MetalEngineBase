@@ -7,8 +7,8 @@ class_name DrawCardModule
 func GetDesc(Tier : int, _targetOverride : String = "") -> String:
 
 	if (DiscardAmmount > 0):
-		return "Draw {0}, Discard {1}".format([GetDrawAmmount(Tier), DiscardAmmount])
-	return "Draw {0}".format([GetDrawAmmount(Tier)])
+		return "Draw [color=#ffc315]{0}[/color], Discard [color=#ffc315]{1}[/color]".format([GetDrawAmmount(Tier), DiscardAmmount])
+	return "Draw [color=#ffc315]{0}[/color]".format([GetDrawAmmount(Tier)])
 
 func GetDrawAmmount(Tier : int) -> int:
 	if (TierUpgradeMethod == DamageInfo.CalcuationMethod.ADD):

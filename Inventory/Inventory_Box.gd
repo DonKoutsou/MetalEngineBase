@@ -7,6 +7,7 @@ class_name Inventory_Box
 @export var AmmountLabel : Label
 @export var DamagedTexture : TextureRect
 @export var ConditionBar : ProgressBar
+@export var TemporaryRepairBar : ProgressBar
 
 var box : Inventory_Box_Res
 var allowDissable : bool = true
@@ -19,6 +20,7 @@ func Initialise(boxRes : Inventory_Box_Res):
 	box.ItemChanged.connect(_UpdateItemIcon)
 	DamagedTexture.visible = false
 	ConditionBar.visible = false
+	TemporaryRepairBar.visible = false
 	if (box._ContentAmmout > 0):
 		_UpdateItemIcon(box._ContainedItem)
 		UpdateAmm(box._ContentAmmout)
@@ -27,7 +29,7 @@ func Initialise(boxRes : Inventory_Box_Res):
 
 func InitialiseBattleStats(shipPartStats : BattleShipPartStats) -> void:
 	_UpdateItemIcon(shipPartStats.OriginalPart)
-	_UpdateItemConditionValue(shipPartStats.GetPartConditionNormalised())
+	_UpdateItemConditionValue(shipPartStats.GetPartConditionNormalised(), shipPartStats.TempRepairs)
 	Butto.disabled = true
 	Butto.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_UpdateAmmountLabel(1)
@@ -80,10 +82,13 @@ func _UpdateItemCondition(it : ShipPart) -> void:
 	else:
 		modulate = Color(1,1,1)
 
-func _UpdateItemConditionValue(value : float) -> void:
+func _UpdateItemConditionValue(value : float, tempRerpair : float) -> void:
 	#DamagedTexture.visible = value != 1
 	ConditionBar.visible = value != 1
 	ConditionBar.value = value
+	TemporaryRepairBar.visible = value != 1
+	TemporaryRepairBar.value = min(1.0, value + tempRerpair)
+	
 	if (value == 0):
 		modulate = Color(1.0, 0.29, 0.29, 1.0)
 	else:

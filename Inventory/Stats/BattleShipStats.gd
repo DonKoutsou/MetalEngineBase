@@ -151,6 +151,13 @@ func GetStatText() -> String:
 #---------------------------------------------------
 ##MANDATORY TARGET
 #---------------------------------------------------
+func AddTemporaryRepairs(amm : float, turns : int) -> void:
+	for g in shipParts:
+		g.ApplyTempRepairs(amm, turns)
+	
+	if (ShipViz != null):
+		ShipViz.Refresh()
+
 func SetMandatoryTarget(t : BattleShipStats, cardOrigin : CardStats, turns : int) -> void:
 	MandatoryTarget = t
 	MandatoryTargetTime = turns
@@ -415,7 +422,14 @@ func UpdateBuffs() -> Array[String]:
 	if (BlockedCardTypeTime == 1):
 		ExpiredBuffs.append("Blocked {0}".format(CardStats.CardType.keys()[BlockedCardType]))
 		ShipViz.ClearBlock()
-		
+	
+	var partRepairExpired : bool = false
+	for g in shipParts:
+		partRepairExpired = g.TurnPassed()
+	
+	if(partRepairExpired):
+		ExpiredBuffs.append("Temporary Repairs lost")
+	
 	BlockedCardTypeTime = max(0, BlockedCardTypeTime - 1)
 	
 	ShipViz.Refresh()
@@ -467,19 +481,15 @@ func GetMaxShield() -> float:
 func GetShipPartStat(stat : STAT_CONST.STATS) -> float:
 	var statValue = 0
 	for g in shipParts:
-		for up : ShipPartUpgrade in g.Upgrades:
-			if (up.UpgradeName == stat):
-				statValue += up.CurrentValue
-				statValue -= up.PenaltyAmmount
+		statValue += g.GetPartCurrentValue(stat)
+		
 	return statValue
 
 func GetShipPartMaxStat(stat : STAT_CONST.STATS) -> float:
 	var statValue = 0
 	for g in shipParts:
-		for up : ShipPartUpgrade in g.Upgrades:
-			if (up.UpgradeName == stat):
-				statValue += up.UpgradeAmmount
-				statValue -= up.PenaltyAmmount
+		statValue += g.GetPartMaxValue(stat)
+
 	return statValue
 #---------------------------------------------------
 func GetSpeed(includeBuffs : bool = true) -> float:

@@ -30,7 +30,19 @@ border_color = Color(0, 0, 0, 1)
 border_blend = true
 shadow_size = 4
 
-[node name="InventoryBox" type="PanelContainer" unique_id=1449330592 node_paths=PackedStringArray("Butto", "txt", "AmmountLabel", "DamagedTexture", "ConditionBar")]
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_1vivr"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5jn5i"]
+bg_color = Color(0.6307852, 0.88404256, 0.5727069, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+border_blend = true
+shadow_size = 4
+
+[node name="InventoryBox" type="PanelContainer" unique_id=1449330592 node_paths=PackedStringArray("Butto", "txt", "AmmountLabel", "DamagedTexture", "ConditionBar", "TemporaryRepairBar")]
 custom_minimum_size = Vector2(125, 80)
 anchors_preset = 15
 anchor_right = 1.0
@@ -49,6 +61,7 @@ txt = NodePath("ItemButton/VBoxContainer/HBoxContainer/ItemName")
 AmmountLabel = NodePath("ItemButton/VBoxContainer/HBoxContainer/PanelContainer/Label")
 DamagedTexture = NodePath("ItemButton/TextureRect2")
 ConditionBar = NodePath("ItemButton/VBoxContainer/ProgressBar")
+TemporaryRepairBar = NodePath("ItemButton/VBoxContainer/ProgressBar/ProgressBar")
 
 [node name="ItemButton" type="Button" parent="." unique_id=1170581497 groups=["DigitalButtons"]]
 layout_mode = 2
@@ -123,7 +136,25 @@ theme_override_styles/background = SubResource("StyleBoxEmpty_fi0v3")
 theme_override_styles/fill = SubResource("StyleBoxFlat_fi0v3")
 max_value = 1.0
 step = 0.001
-value = 1.0
+value = 0.69
+show_percentage = false
+
+[node name="ProgressBar" type="ProgressBar" parent="ItemButton/VBoxContainer/ProgressBar" unique_id=1348484150]
+show_behind_parent = true
+custom_minimum_size = Vector2(10, 10)
+custom_maximum_size = Vector2(-1, 10)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -3.0
+offset_bottom = 3.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/background = SubResource("StyleBoxEmpty_1vivr")
+theme_override_styles/fill = SubResource("StyleBoxFlat_5jn5i")
+max_value = 1.0
+value = 0.75
 show_percentage = false
 
 [node name="TextureRect2" type="TextureRect" parent="ItemButton" unique_id=508331686]
