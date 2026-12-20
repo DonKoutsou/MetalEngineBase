@@ -100,6 +100,8 @@ func ShowOnlyStats(stats : Array[STAT_CONST.STATS]) -> void:
 func ShowStats() -> void:
 	if (ShipStats != null):
 		return
+	if (CurrentlyShownCaptain == null):
+		return
 	var shipStatScene : PackedScene = load(statScene)
 	ShipStats = shipStatScene.instantiate()
 	
@@ -148,6 +150,8 @@ func PaintChanged(colorIndex : int) -> void:
 func ShowDeck() -> void:
 	if (ShipDeck != null):
 		return
+	if (CurrentlyShownCaptain == null):
+		return
 	var shipdeckScene : PackedScene = load(DeckScene)
 	ShipDeck = shipdeckScene.instantiate()
 	$PanelContainer.add_child(ShipDeck)
@@ -156,6 +160,8 @@ func ShowDeck() -> void:
 
 func ShowInvetory() -> void:
 	if (ShipInventory != null):
+		return
+	if (CurrentlyShownCaptain == null):
 		return
 	var shipInventoryScene : PackedScene = load(InventoryScene)
 	ShipInventory = shipInventoryScene.instantiate()
@@ -167,6 +173,8 @@ func ShowInvetory() -> void:
 
 func ShowDisposition() -> void:
 	if (DispositionScreen != null):
+		return
+	if (CurrentlyShownCaptain == null):
 		return
 	var dispositionSc : PackedScene = load(DispositionScene)
 	DispositionScreen = dispositionSc.instantiate()
