@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3 uid="uid://cbcchdoytvfdx"]
+
+[ext_resource type="Shader" uid="uid://dy6uaiuajknfy" path="res://MetalEngineBase/Ship/ShipColorPallete.gdshader" id="1_goexa"]
+
+[resource]
+resource_local_to_scene = true
+shader = ExtResource("1_goexa")
+shader_parameter/palette_index = 1
+shader_parameter/color_T = 0.1

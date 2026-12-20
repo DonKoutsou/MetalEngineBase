@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://v1gumu5fm5sd" path="res://MetalEngineBase/Inventory/Stats/CaptainStatContainer/captain_stat_container.gd" id="1_p837w"]
 [ext_resource type="Texture2D" uid="uid://hcbn2124kbd3" path="res://Assets/CaptainPortraits/Captain5.png" id="2_pbr61"]
-[ext_resource type="Material" uid="uid://cbcchdoytvfdx" path="res://Shaders/ShipMat.tres" id="3_bgaxb"]
+[ext_resource type="Material" uid="uid://cbcchdoytvfdx" path="res://MetalEngineBase/Ship/ShipMat.tres" id="3_bgaxb"]
 [ext_resource type="Texture2D" uid="uid://cyqs71v0yadm1" path="res://Assets/ShipTextures/Hull1.png" id="3_iy8s3"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_12j2j"]
