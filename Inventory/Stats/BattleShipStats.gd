@@ -357,6 +357,7 @@ func DamageShip(Amm : float, direct : bool, ShouldCauseFire : bool = false, Skip
 		else:
 			var shipPartToDamage = parts[index]
 			var damageAmm = min(min(Rand.InstanceRandom.RandFRange(5 ,20), remainingDamage), shipPartToDamage.GetPartCondition()) #Damage between 5 and 20
+			#var damageAmm = min(min(Rand.InstanceRandom.RandFRange(5 ,20), remainingDamage), shipPartToDamage.GetPartCondition() + shipPartToDamage.TempRepairs)
 			if (damageAmm == 0):
 				parts.remove_at(index)
 			else:
@@ -491,6 +492,14 @@ func GetShipPartMaxStat(stat : STAT_CONST.STATS) -> float:
 		statValue += g.GetPartMaxValue(stat)
 
 	return statValue
+
+func HasDamagedParts() -> bool:
+	for g in shipParts:
+		if (g.GetPartConditionNormalised() < 0.8):
+			return true
+	
+	return false
+
 #---------------------------------------------------
 func GetSpeed(includeBuffs : bool = true) -> float:
 	#(Cpt.GetStatCurrentValue(STAT_CONST.STATS.THRUST) * 1000) / Cpt.GetStatFinalValue(STAT_CONST.STATS.WEIGHT)

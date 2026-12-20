@@ -89,7 +89,7 @@ func _UpdateItemConditionValue(value : float, tempRerpair : float) -> void:
 	TemporaryRepairBar.visible = value != 1
 	TemporaryRepairBar.value = min(1.0, value + tempRerpair)
 	
-	if (value == 0):
+	if (value + tempRerpair == 0):
 		modulate = Color(1.0, 0.29, 0.29, 1.0)
 	else:
 		modulate = Color(1,1,1)

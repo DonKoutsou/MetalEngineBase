@@ -10,7 +10,7 @@ static func CanBeInPassive() -> bool:
 func NeedsTargetSelect() -> bool:
 	return false
 
-func GetDesc(Tier : int, targetOverride : String = "") -> String:
+func GetDesc(Tier : int, _targetOverride : String = "") -> String:
 	return "Temporary repair damaged parts by [color=#ffc315]{0}%[/color] for [color=#ffc315]{1}[/color] turns".format([GetRepairAmmount(Tier) * 100.0, GetRepairDuration(Tier)])
 	
 func GetRepairDuration(Tier : int) -> int:

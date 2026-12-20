@@ -110,10 +110,12 @@ func GetDescription() -> String:
 	
 	if (Passive != null):
 		Desc += Passive.GetDesc(RealTier)
-		Desc += "\n"
 	
 	if (!CanManuallyDiscard):
-		Desc += "[color=#ffc315]CAN'T DISCARD[/color]"
+		Desc += "\n[color=#ffc315]CAN'T DISCARD[/color]"
+	
+	if (OnUsed == OnUsePlacement.EXHAUST):
+		Desc += "\n[color=#ffc315]EXHAUST[/color]"
 	
 	return Helper.Translate(Desc)
 
@@ -161,10 +163,12 @@ func GetBattleDescription(User : BattleShipStats) -> String:
 	
 	if (Passive != null):
 		Desc += Passive.GetBattleDesc(User, RealTier)
-		Desc += "\n"
 	
 	if (!CanManuallyDiscard):
-		Desc += "[color=#ffc315]CAN'T DISCARD[/color]"
+		Desc += "\n[color=#ffc315]CAN'T DISCARD[/color]"
+	
+	if (OnUsed == OnUsePlacement.EXHAUST):
+		Desc += "\n[color=#ffc315]EXHAUST[/color]"
 	
 	return Helper.Translate(Desc)
 
@@ -212,6 +216,10 @@ static func FindTooltips(card : CardStats) -> PackedStringArray:
 		tips.append("TLTP_ONDISC")
 	if (card.UseConditions.has(CardStats.CardUseCondition.ENERGY_DEPENDANT)):
 		tips.append("TLTP_ENDEP")
+	
+	if (card.OnUsed == OnUsePlacement.EXHAUST):
+		tips.append("TLPT_EXHAUST")
+	
 	return tips
 
 #-------------------------------------------------------
@@ -306,6 +314,7 @@ enum CardUseCondition{
 	NOT_LAST,
 	TEAM_ENOUGH_FP,
 	NO_DUPLICATES,
+	DAMAGED_PARTS,
 }
 enum AnimatioType{
 	NONE,

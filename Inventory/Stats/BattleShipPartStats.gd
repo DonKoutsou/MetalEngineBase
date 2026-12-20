@@ -15,7 +15,10 @@ func GetPartCurrentValue(stat : STAT_CONST.STATS) -> float:
 			if (!STAT_CONST.IsStatConditionAffected(g.UpgradeName)):
 				return g.UpgradeAmmount - g.PenaltyAmmount
 			else:
-				return (g.CurrentValue + (g.UpgradeAmmount * TempRepairs)) - g.PenaltyAmmount
+				if (stat == STAT_CONST.STATS.HULL):
+					return g.CurrentValue - g.PenaltyAmmount
+				else:
+					return (g.CurrentValue + (g.UpgradeAmmount * TempRepairs)) - g.PenaltyAmmount
 	return 0
 
 func GetPartMaxValue(stat : STAT_CONST.STATS) -> float:
@@ -65,6 +68,8 @@ func GetPartConditionNormalised() -> float:
 func Damage(amm : float) -> bool:
 	for g in Upgrades:
 		if (g.UpgradeName == STAT_CONST.STATS.HULL):
+			#var remainingAmm = max(0, amm - TempRepairs)
+			#TempRepairs = max(0, TempRepairs - amm)
 			g.CurrentValue = max(0, g.CurrentValue - amm)
 			break
 	

@@ -30,7 +30,7 @@ func GetTrigerString() -> String:
 	var triggerString : String = ActionType.keys()[GetTrigger()].replace("_", " ")
 	var receiverString : String = ReceiverType.keys()[Receiver].replace("_", " ")
 	
-	return "[color=#ffc315]ON {0} BY {1}[/color]".format([triggerString, receiverString])
+	return "[color=#ffc315]ON {0} BY {1}[/color] :".format([triggerString, receiverString])
 
 #------------------------------------------------------
 @abstract
