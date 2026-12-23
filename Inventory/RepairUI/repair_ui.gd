@@ -110,9 +110,6 @@ func UpdatePartRepairBar(AddedRepair : int, Part : ShipPart):
 		if (z < -1):
 			Map.GetInstance().GetScreenUi().TownUi.CoinsReceived(abs(z))
 			SpentFunds = 0
-			
-	if (MoneySpent > 0):
-		AchievementManager.GetInstance().IncrementStatFloat("REPAM", MoneySpent)
 	
 	PlayerWallet.AddFunds(-MoneySpent)
 	#PlayerWallet.AddFunds(-(AddedRepair * RepairpricePerRepairValue))

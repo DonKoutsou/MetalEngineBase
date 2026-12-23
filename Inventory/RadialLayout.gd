@@ -18,7 +18,7 @@ var rad : float
 
 	#capture_original_positions()
 	#arrange()
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if (update):
 		if (arrange()):
 			update = false

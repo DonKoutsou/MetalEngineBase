@@ -12,8 +12,7 @@ func NeedsTargetSelect() -> bool:
 
 func GetDesc(Tier : int, _targetOverride : String = "") -> String:
 	var t = "Temporary repair damaged parts by [color=#ffc315]{0}%[/color] for [color=#ffc315]{1}[/color] turns".format([GetRepairAmmount(Tier) * 100.0, GetRepairDuration(Tier)])
-	t.replace(".0", "")
-	return t
+	return t.replace(".0", "")
 	
 func GetRepairDuration(Tier : int) -> int:
 	if (TierUpgradeMethod == DamageInfo.CalcuationMethod.ADD):

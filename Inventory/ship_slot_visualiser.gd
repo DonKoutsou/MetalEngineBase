@@ -26,7 +26,7 @@ func _ready() -> void:
 	boxParent.position = Vector2.ZERO
 	cam.zoom = Vector2(0.1, 0.1)
 	
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	#boxParent.position = (-shipTex.size / 2.0) * Vector2(5,5)
 	#boxParent.size = shipTex.size * Vector2(5,5)
 	for g in lines:

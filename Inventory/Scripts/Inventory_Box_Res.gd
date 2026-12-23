@@ -8,7 +8,6 @@ var _ContentAmmout : int
 
 signal AmmChanged(NewAmm : int)
 signal ItemChanged(NewIt : Item)
-signal ConditionChanged(It : ShipPart)
 
 #--------------------------------------------------
 func Initialise(Parent : CharacterInventory):
