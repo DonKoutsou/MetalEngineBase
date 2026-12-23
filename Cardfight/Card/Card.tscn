@@ -9,6 +9,7 @@
 [ext_resource type="Material" uid="uid://dwvsafe1eaxbk" path="res://MetalEngineBase/Assets/Card.tres" id="6_btfbu"]
 [ext_resource type="StyleBox" uid="uid://bkhv2od4pe3up" path="res://MetalEngineBase/Cardfight/Card/Power_Card_Colors.tres" id="6_cedgx"]
 [ext_resource type="Texture2D" uid="uid://cwbo84yj0q3om" path="res://MetalEngineBase/Assets/CardBack.png" id="7_ucyjg"]
+[ext_resource type="FontFile" uid="uid://ci3bxu4ymkfll" path="res://MetalEngineBase/Fonts/Perfect DOS VGA 437 Win.ttf" id="8_drjwm"]
 [ext_resource type="StyleBox" uid="uid://ci3yyoa54a17w" path="res://MetalEngineBase/Inventory/YellowPanel.tres" id="10_016p2"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4v2x1"]
@@ -105,7 +106,7 @@ own_world_3d = true
 transparent_bg = true
 handle_input_locally = false
 canvas_item_default_texture_filter = 4
-size = Vector2i(450, 619)
+size = Vector2i(724, 996)
 size_2d_override = Vector2i(186, 256)
 size_2d_override_stretch = true
 render_target_update_mode = 1
@@ -200,6 +201,7 @@ theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_constants/outline_size = 6
 theme_override_constants/shadow_outline_size = 2
+theme_override_fonts/font = ExtResource("8_drjwm")
 theme_override_font_sizes/font_size = 18
 text = "1"
 horizontal_alignment = 1
@@ -241,6 +243,7 @@ theme_override_constants/shadow_outline_size = 2
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_constants/outline_size = 6
+theme_override_fonts/normal_font = ExtResource("8_drjwm")
 bbcode_enabled = true
 text = "Incindiary Barrage"
 fit_content = true
@@ -270,6 +273,7 @@ theme_override_constants/shadow_outline_size = 2
 theme_override_constants/shadow_offset_x = 2
 theme_override_constants/shadow_offset_y = 2
 theme_override_constants/outline_size = 6
+theme_override_fonts/normal_font = ExtResource("8_drjwm")
 theme_override_font_sizes/normal_font_size = 16
 bbcode_enabled = true
 text = "Throws a barragge on the enemy.
