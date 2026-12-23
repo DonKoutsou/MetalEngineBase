@@ -3,8 +3,6 @@ extends Card_Passive
 class_name OnCardPlayedPassive
 
 func OnActionPerformed(data : Dictionary, _C : CardStats, PassiveOwner : BattleShipStats) -> PassiveAnimationData:
-	var card : CardStats = data["Card"]
-
 	var actionReceiver : BattleShipStats = data["Receiver"]
 	
 	var possibleReceivers : Array[BattleShipStats] = GetPossibleReceivers(data, PassiveOwner)
