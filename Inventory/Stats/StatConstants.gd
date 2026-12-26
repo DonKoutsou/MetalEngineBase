@@ -15,6 +15,7 @@ const StatToolTips : Dictionary = {
 	STATS.INVENTORY_SPACE : "Reflects how much cargo the ship can carry. Cargo, such as missiles or fire suppression units, can be purchased from ports and is typically single-use.",
 	STATS.TRACKING_RANGE : "Determines how far your ship can visually detect enemies or objects in space.",
 	STATS.RADAR_RANGE : "The range of your radar sensor.",
+	STATS.RADAR_SIGNATURE : "The minimum range the ship can be detected from a radar",
 	STATS.ELINT : "Electronic Intelligence allows your ship to detect enemy radar signals at greater distances.",
 	STATS.MISSILE_SPACE : "Ammount of fuel ship can carry.",
 	STATS.WEIGHT : "Total mass of your ship and its equipment. [color=#ffc315]WEIGHT[/color] affects multiple aspects of performance, including [color=#ffc315]SPEED[/color] and [color=#ffc315]FUEL EFFICIENCY[/color]. Heavier ships are also affected less by wind",
