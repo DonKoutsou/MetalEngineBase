@@ -42,6 +42,7 @@ const StatMaxValues : Dictionary = {
 	STATS.INVENTORY_SPACE : 10,
 	STATS.TRACKING_RANGE : 1500,
 	STATS.RADAR_RANGE : 1500,
+	STATS.RADAR_SIGNATURE : 1500,
 	STATS.ELINT : 3000,
 	STATS.MISSILE_SPACE : 20,
 	STATS.WEIGHT : 1500,
@@ -69,6 +70,7 @@ const StatShouldStack : Dictionary = {
 	STATS.ELINT : false,
 	STATS.MISSILE_SPACE : true,
 	STATS.WEIGHT : true,
+	STATS.RADAR_SIGNATURE : true,
 	STATS.ENGINES_SLOTS : false,
 	STATS.SENSOR_SLOTS : false,
 	STATS.FUEL_TANK_SLOTS : false,
@@ -93,6 +95,7 @@ const CanHaveBase : Dictionary = {
 	STATS.INVENTORY_SPACE : true,
 	STATS.TRACKING_RANGE : false,
 	STATS.RADAR_RANGE : false,
+	STATS.RADAR_SIGNATURE : true,
 	STATS.ELINT : false,
 	STATS.MISSILE_SPACE : true,
 	STATS.WEIGHT : true,
@@ -122,6 +125,7 @@ const ReducedByCondition : Dictionary = {
 	STATS.RADAR_RANGE : true,
 	STATS.ELINT : true,
 	STATS.MISSILE_SPACE : true,
+	STATS.RADAR_SIGNATURE : false,
 	STATS.WEIGHT : false,
 	STATS.ENGINES_SLOTS : false,
 	STATS.SENSOR_SLOTS : false,
@@ -147,6 +151,7 @@ const RefillCurrentOnRepair : Dictionary = {
 	STATS.INVENTORY_SPACE : true,
 	STATS.TRACKING_RANGE : true,
 	STATS.RADAR_RANGE : true,
+	STATS.RADAR_SIGNATURE : true,
 	STATS.ELINT : true,
 	STATS.MISSILE_SPACE : true,
 	STATS.WEIGHT : true,
@@ -193,6 +198,8 @@ static func GetStatMetric(Stat : STATS) -> String:
 		STATS.TRACKING_RANGE:
 			Metric = "km"
 		STATS.RADAR_RANGE:
+			Metric = "km"
+		STATS.RADAR_SIGNATURE:
 			Metric = "km"
 		STATS.ELINT:
 			Metric = "km"
@@ -254,4 +261,5 @@ enum STATS{
 	SOUND_SIGNATURE,
 	WINDAGE,
 	RADAR_RANGE,
+	RADAR_SIGNATURE,
 }
