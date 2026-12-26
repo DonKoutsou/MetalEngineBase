@@ -13,7 +13,7 @@ const StatToolTips : Dictionary = {
 	STATS.FIREPOWER : "Used during close-quarters combat encounters. Offensive actions scale with your [color=#ffc315]FIREPOWER[/color] stat. [color=#ffc315]FIREPOWER[/color] can also be temporarily increased during battle. Inspect each combat card to see how it scales with [color=#ffc315]FIREPOWER[/color].",
 	STATS.HULL : "Represents the ship’s health. As long as [color=#ffc315]HULL[/color] is above 0, your ship remains operational. Ships can be repaired at ports, though repairs take time—larger [color=#ffc315]HULL[/color] values require longer to mend.",
 	STATS.INVENTORY_SPACE : "Reflects how much cargo the ship can carry. Cargo, such as missiles or fire suppression units, can be purchased from ports and is typically single-use.",
-	STATS.VISUAL_RANGE : "Determines how far your ship can visually detect enemies or objects in space.",
+	STATS.TRACKING_RANGE : "Determines how far your ship can visually detect enemies or objects in space.",
 	STATS.RADAR_RANGE : "The range of your radar sensor.",
 	STATS.ELINT : "Electronic Intelligence allows your ship to detect enemy radar signals at greater distances.",
 	STATS.MISSILE_SPACE : "Ammount of fuel ship can carry.",
@@ -40,7 +40,7 @@ const StatMaxValues : Dictionary = {
 	STATS.FIREPOWER : 20,
 	STATS.HULL : 1000,
 	STATS.INVENTORY_SPACE : 10,
-	STATS.VISUAL_RANGE : 1500,
+	STATS.TRACKING_RANGE : 1500,
 	STATS.RADAR_RANGE : 1500,
 	STATS.ELINT : 3000,
 	STATS.MISSILE_SPACE : 20,
@@ -64,7 +64,7 @@ const StatShouldStack : Dictionary = {
 	STATS.FIREPOWER : true,
 	STATS.HULL : true,
 	STATS.INVENTORY_SPACE : true,
-	STATS.VISUAL_RANGE : false,
+	STATS.TRACKING_RANGE : false,
 	STATS.RADAR_RANGE : false,
 	STATS.ELINT : false,
 	STATS.MISSILE_SPACE : true,
@@ -91,7 +91,7 @@ const CanHaveBase : Dictionary = {
 	STATS.FIREPOWER : false,
 	STATS.HULL : true,
 	STATS.INVENTORY_SPACE : true,
-	STATS.VISUAL_RANGE : false,
+	STATS.TRACKING_RANGE : false,
 	STATS.RADAR_RANGE : false,
 	STATS.ELINT : false,
 	STATS.MISSILE_SPACE : true,
@@ -118,7 +118,7 @@ const ReducedByCondition : Dictionary = {
 	STATS.FIREPOWER : true,
 	STATS.HULL : true,
 	STATS.INVENTORY_SPACE : false,
-	STATS.VISUAL_RANGE : true,
+	STATS.TRACKING_RANGE : true,
 	STATS.RADAR_RANGE : true,
 	STATS.ELINT : true,
 	STATS.MISSILE_SPACE : true,
@@ -145,7 +145,7 @@ const RefillCurrentOnRepair : Dictionary = {
 	STATS.FIREPOWER : true,
 	STATS.HULL : true,
 	STATS.INVENTORY_SPACE : true,
-	STATS.VISUAL_RANGE : true,
+	STATS.TRACKING_RANGE : true,
 	STATS.RADAR_RANGE : true,
 	STATS.ELINT : true,
 	STATS.MISSILE_SPACE : true,
@@ -190,7 +190,7 @@ static func GetStatMetric(Stat : STATS) -> String:
 			Metric = "km/m³"
 		STATS.THRUST:
 			Metric = "MN"
-		STATS.VISUAL_RANGE:
+		STATS.TRACKING_RANGE:
 			Metric = "km"
 		STATS.RADAR_RANGE:
 			Metric = "km"
@@ -236,7 +236,7 @@ enum STATS{
 	FIREPOWER,
 	HULL,
 	INVENTORY_SPACE,
-	VISUAL_RANGE,
+	TRACKING_RANGE,
 	ELINT,
 	MISSILE_SPACE,
 	WEIGHT,
