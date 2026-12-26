@@ -14,6 +14,7 @@ const StatToolTips : Dictionary = {
 	STATS.HULL : "Represents the ship’s health. As long as [color=#ffc315]HULL[/color] is above 0, your ship remains operational. Ships can be repaired at ports, though repairs take time—larger [color=#ffc315]HULL[/color] values require longer to mend.",
 	STATS.INVENTORY_SPACE : "Reflects how much cargo the ship can carry. Cargo, such as missiles or fire suppression units, can be purchased from ports and is typically single-use.",
 	STATS.VISUAL_RANGE : "Determines how far your ship can visually detect enemies or objects in space.",
+	STATS.RADAR_RANGE : "The range of your radar sensor.",
 	STATS.ELINT : "Electronic Intelligence allows your ship to detect enemy radar signals at greater distances.",
 	STATS.MISSILE_SPACE : "Ammount of fuel ship can carry.",
 	STATS.WEIGHT : "Total mass of your ship and its equipment. [color=#ffc315]WEIGHT[/color] affects multiple aspects of performance, including [color=#ffc315]SPEED[/color] and [color=#ffc315]FUEL EFFICIENCY[/color]. Heavier ships are also affected less by wind",
@@ -40,6 +41,7 @@ const StatMaxValues : Dictionary = {
 	STATS.HULL : 1000,
 	STATS.INVENTORY_SPACE : 10,
 	STATS.VISUAL_RANGE : 1500,
+	STATS.RADAR_RANGE : 1500,
 	STATS.ELINT : 3000,
 	STATS.MISSILE_SPACE : 20,
 	STATS.WEIGHT : 1500,
@@ -63,6 +65,7 @@ const StatShouldStack : Dictionary = {
 	STATS.HULL : true,
 	STATS.INVENTORY_SPACE : true,
 	STATS.VISUAL_RANGE : false,
+	STATS.RADAR_RANGE : false,
 	STATS.ELINT : false,
 	STATS.MISSILE_SPACE : true,
 	STATS.WEIGHT : true,
@@ -89,6 +92,7 @@ const CanHaveBase : Dictionary = {
 	STATS.HULL : true,
 	STATS.INVENTORY_SPACE : true,
 	STATS.VISUAL_RANGE : false,
+	STATS.RADAR_RANGE : false,
 	STATS.ELINT : false,
 	STATS.MISSILE_SPACE : true,
 	STATS.WEIGHT : true,
@@ -115,6 +119,7 @@ const ReducedByCondition : Dictionary = {
 	STATS.HULL : true,
 	STATS.INVENTORY_SPACE : false,
 	STATS.VISUAL_RANGE : true,
+	STATS.RADAR_RANGE : true,
 	STATS.ELINT : true,
 	STATS.MISSILE_SPACE : true,
 	STATS.WEIGHT : false,
@@ -141,6 +146,7 @@ const RefillCurrentOnRepair : Dictionary = {
 	STATS.HULL : true,
 	STATS.INVENTORY_SPACE : true,
 	STATS.VISUAL_RANGE : true,
+	STATS.RADAR_RANGE : true,
 	STATS.ELINT : true,
 	STATS.MISSILE_SPACE : true,
 	STATS.WEIGHT : true,
@@ -185,6 +191,8 @@ static func GetStatMetric(Stat : STATS) -> String:
 		STATS.THRUST:
 			Metric = "MN"
 		STATS.VISUAL_RANGE:
+			Metric = "km"
+		STATS.RADAR_RANGE:
 			Metric = "km"
 		STATS.ELINT:
 			Metric = "km"
@@ -245,4 +253,5 @@ enum STATS{
 	VALUE,
 	SOUND_SIGNATURE,
 	WINDAGE,
+	RADAR_RANGE,
 }
