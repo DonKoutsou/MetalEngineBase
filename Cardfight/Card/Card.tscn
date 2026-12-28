@@ -105,8 +105,9 @@ disable_3d = true
 own_world_3d = true
 transparent_bg = true
 handle_input_locally = false
-canvas_item_default_texture_filter = 4
-size = Vector2i(724, 996)
+canvas_item_default_texture_filter = 3
+oversampling = false
+size = Vector2i(543, 748)
 size_2d_override = Vector2i(186, 256)
 size_2d_override_stretch = true
 render_target_update_mode = 1
@@ -298,7 +299,7 @@ maximum_font_size = 16
 visible_characters_behavior = 1
 
 [node name="TextureButton" type="TextureButton" parent="." unique_id=2008636766]
-texture_filter = 4
+texture_filter = 3
 material = ExtResource("6_btfbu")
 layout_mode = 0
 offset_left = -12.0
@@ -353,7 +354,7 @@ vertical_alignment = 1
 
 [node name="Control" type="Control" parent="." unique_id=1949510751]
 top_level = true
-z_index = 10
+z_index = 159
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -389,6 +390,7 @@ scale = Vector2(0.5, 0.5)
 pivot_offset_ratio = Vector2(0.5, 0.5)
 mouse_filter = 2
 
+[connection signal="size_changed" from="SubViewportContainer/SubViewport" to="." method="_on_sub_viewport_size_changed"]
 [connection signal="button_down" from="SubViewportContainer/SubViewport/Button" to="." method="OnButtonPressed"]
 [connection signal="button_up" from="SubViewportContainer/SubViewport/Button" to="." method="OnButtonReleased"]
 [connection signal="gui_input" from="SubViewportContainer/SubViewport/Button" to="." method="_on_button_gui_input"]

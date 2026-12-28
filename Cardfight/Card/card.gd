@@ -471,3 +471,8 @@ func _on_texture_button_gui_input(event: InputEvent) -> void:
 	if (event is InputEventMouseButton):
 		if (event.button_index == MOUSE_BUTTON_RIGHT and event.pressed):
 			OnCardPlayRequested.emit()
+
+
+
+func _on_sub_viewport_size_changed() -> void:
+	$SubViewportContainer/SubViewport.set_deferred("render_target_update_mode",  SubViewport.UPDATE_ONCE)
