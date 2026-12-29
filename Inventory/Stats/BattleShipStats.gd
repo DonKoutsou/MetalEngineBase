@@ -157,6 +157,7 @@ func AddTemporaryRepairs(amm : float, turns : int) -> void:
 	
 	if (ShipViz != null):
 		ShipViz.Refresh()
+	StatsBuffed.emit()
 
 func SetMandatoryTarget(t : BattleShipStats, cardOrigin : CardStats, turns : int) -> void:
 	MandatoryTarget = t
@@ -164,6 +165,7 @@ func SetMandatoryTarget(t : BattleShipStats, cardOrigin : CardStats, turns : int
 	if (ShipViz != null):
 		ShipViz.TauntAdded(cardOrigin)
 		ShipViz.Refresh()
+	StatsBuffed.emit()
 
 #---------------------------------------------------
 func HasMandatoryTarget() -> bool:

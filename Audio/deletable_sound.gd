@@ -5,6 +5,8 @@ class_name DeletableSound
 signal Deleted
 
 func _ready() -> void:
+	if (bus == "Master"):
+		bus = "Sounds"
 	connect("finished", _on_finished)
 
 func _on_finished() -> void:

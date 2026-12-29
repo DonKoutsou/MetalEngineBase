@@ -70,7 +70,16 @@ func GetCurrentValue(includeParts : bool)-> float:
 			else:
 				current += g.CurrentValue
 	return current
-	
+
+func GetPartCurrentValue() -> float:
+	var current = 0
+	for g in StatShipPartBuff:
+		if (!STAT_CONST.ShouldStatStack(StatName)):
+			current = max(current, g.CurrentValue)
+		else:
+			current += g.CurrentValue
+	return current
+
 #------------------------------------------
 func RefilCurrentValue(RefAmmount : float, includeParts : bool) -> void:
 	var maxValue = StatBase
