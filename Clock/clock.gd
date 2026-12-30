@@ -109,6 +109,9 @@ func TimePassedInMinutes() -> int:
 	
 	return MinPassed
 
+static func TimeAfterInMinutes(passed_minutes : int) -> int:	
+	return GetTimeInMinutes() + passed_minutes
+
 #----------------------------------------------------
 static func CheckNumber(NumString : String) -> String:
 	if (NumString.length() == 1):
@@ -119,6 +122,8 @@ static func CheckNumber(NumString : String) -> String:
 static func GetTimeInHours() -> float:
 	return (CurrentDay * 24) + currentHour + (currentMin / 60)
 
+static func GetTimeInMinutes() -> float:
+	return (currentHour * 60) + currentMin
 #----------------------------------------------------
 static func GetHours() -> float:
 	return currentHour + (currentMin / 60.0)

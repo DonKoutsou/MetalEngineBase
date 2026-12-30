@@ -22,7 +22,7 @@ func GetConversionAmmount(ReserveAmm : int, Tier : int) -> int:
 func NeedsTargetSelect() -> bool:
 	return false
 
-func Handle(Performer : BattleShipStats, Action : CardStats, Targets : Array[BattleShipStats] = []) -> AnimationData:
+func Handle(Performer : BattleShipStats, Action : CardStats, _Targets : Array[BattleShipStats] = []) -> AnimationData:
 	if (Action.Burned):
 		return DeffensiveAnimationData.new()
 	var resupplyamm = GetConversionAmmount(Performer.EnergyReserves, Action.Tier)

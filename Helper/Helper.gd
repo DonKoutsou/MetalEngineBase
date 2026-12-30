@@ -76,12 +76,15 @@ static func Translate(text: String, context: StringName = &"") -> String:
 	result += text.substr(last_pos)
 	return result
 
-static func FromMinutesToString(Minutees : float) -> String:
+static func FromMinutesToString(Minutees : float, wrap : bool = false) -> String:
 	var Str : String = ""
 	var Hours = 0
 	var Mins = Minutees
 	while Mins > 59:
-		Hours += 1
+		if (wrap):
+			Hours = wrap(Hours + 1, 0 , 23)
+		else:
+			Hours += 1
 		Mins -= 60
 	if (Hours > 0):
 		Str += "{0} hour(s) ".format([Hours])
@@ -98,18 +101,33 @@ static func GetSpotByName(CityName : String) -> Node2D:
 			break
 	return CorrectCity
 
-static func FromMinutesToStringShort(Minutees : float) -> String:
+static func FromMinutesToStringShort(Minutees : float, wrap : bool = false) -> String:
 	var Str : String = ""
 	var Hours = 0
 	var Mins = Minutees
 	while Mins > 59:
-		Hours += 1
+		if (wrap):
+			Hours = wrap(Hours + 1,0, 23)
+		else:
+			Hours += 1
 		Mins -= 60
 	if (Hours > 0):
 		Str += "{0} h(s) ".format([Hours])
 	if (Mins > 0):
 		Str += "{0} m(s) ".format([roundi(Mins)])
 	return Str
+
+static func FromMonitesToStringSimple(Minutees : float, wrap : bool = false) -> String:
+	var Hours = 0
+	var Mins = Minutees
+	while Mins > 59:
+		if (wrap):
+			Hours = wrap(Hours + 1,0, 23)
+		else:
+			Hours += 1
+		Mins -= 60
+
+	return "{0}:{1}".format([Clock.CheckNumber(var_to_str(roundi(Hours))), Clock.CheckNumber(var_to_str(roundi(Mins)))])
 
 
 static func array_to_curve(input : Array, dist : float) -> Curve2D:
@@ -227,8 +245,6 @@ static func DrawWrappedCircle(image: Image,center: Vector2i,radius: int,color: C
 				col.a = max(1.0 - ((abs(x) + abs(y)) / 2.0 / radius), image.get_pixel(px, py).a)
 				
 			image.set_pixel(px, py, col)
-
-			#image.set_pixel(px, py, col)
 
 #called internally to notify of loading ending
 func _LoadFinished(Sign : SignalObject, File : Object) -> void:

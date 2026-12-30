@@ -29,7 +29,6 @@ InventoryScene = "uid://dk1p1g38kvyjb"
 LegendScene = "uid://nq26hffakumm"
 DispositionScene = "uid://muscxdppqdat"
 PaintShopScene = "uid://dbskgetr0s4i8"
-RepairScene = "uid://by2agq1mq41e2"
 CaptainIcon = NodePath("PanelContainer/CaptainIcon")
 CaptainIcon2 = NodePath("PanelContainer/CaptainIcon2")
 
