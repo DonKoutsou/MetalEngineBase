@@ -12,10 +12,10 @@ var selected : String = ""
 
 signal Changed(t : String)
 
+static var StartingDir : String
 #--------------------------------------------------------
 func _ready() -> void:
-	if (Main.dirs):
-		selected = Main.dirs.ModDir
+	selected = StartingDir
 
 #--------------------------------------------------------
 func SetFile(t : String) -> void:
