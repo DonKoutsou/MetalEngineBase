@@ -170,7 +170,8 @@ func SetManual(It : Item) -> void:
 		for g in It.CardProviding:
 			if (CardsChecked.has(g)):
 				continue
-			
+			if (g == null):
+				continue
 			CardsChecked.append(g)
 			
 			var CardS = g.duplicate() as CardStats

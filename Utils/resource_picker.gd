@@ -12,10 +12,17 @@ var selected : String = ""
 
 signal Changed(t : String)
 
+#--------------------------------------------------------
+func _ready() -> void:
+	if (Main.dirs):
+		selected = Main.dirs.ModDir
+
+#--------------------------------------------------------
 func SetFile(t : String) -> void:
 	selected = t
 	locationText.text = t
 
+#--------------------------------------------------------
 func _on_change_pressed() -> void:
 	var fileDiag : FileDialog = FileDialog.new()
 	fileDiag.file_mode = resource_Type
@@ -55,6 +62,8 @@ func _on_change_pressed() -> void:
 	SetFile(f)
 	Changed.emit(f)
 
+#--------------------------------------------------------
+##imports the file as bytes so that it is never loaded, and writes on the destination
 func _copy_file(source: String, destination: String) -> void:
 	var parent := destination.get_base_dir()
 
@@ -77,10 +86,11 @@ func _copy_file(source: String, destination: String) -> void:
 		
 	file.close()
 
-func _on_line_edit_text_changed(new_text: String) -> void:
+#--------------------------------------------------------
+func _on_line_edit_text_changed(_new_text: String) -> void:
 	locationText.text = selected
 
-
+#--------------------------------------------------------
 func _on_clear_pressed() -> void:
 	SetFile("")
 	Changed.emit("")
