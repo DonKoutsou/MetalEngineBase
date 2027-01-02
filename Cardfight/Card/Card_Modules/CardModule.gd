@@ -1,4 +1,3 @@
-@abstract 
 extends Resource
 
 class_name CardModule
@@ -13,11 +12,11 @@ func GetDesc(_Tier : int, _targetOverride : String = "") -> String:
 static func CanBeInPassive() -> bool:
 	return true
 
-@abstract
-func NeedsTargetSelect() -> bool
+func NeedsTargetSelect() -> bool:
+	return true
 
-@abstract
-func Handle(Performer : BattleShipStats, Action : CardStats, Targets : Array[BattleShipStats] = []) -> AnimationData
+func Handle(_Performer : BattleShipStats, _Action : CardStats, _Targets : Array[BattleShipStats] = []) -> AnimationData:
+	return null
 
 func GetBattleDesc(_User : BattleShipStats, Tier : int, targetOverride : String = "") -> String:
 	return GetDesc(Tier, targetOverride)

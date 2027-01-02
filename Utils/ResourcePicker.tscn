@@ -3,6 +3,13 @@
 [ext_resource type="Script" uid="uid://bb5uuqm3773pr" path="res://MetalEngineBase/Utils/resource_picker.gd" id="1_sk7mg"]
 [ext_resource type="Texture2D" uid="uid://0us6ou2s47e2" path="res://MetalEngineBase/Utils/open-folder.png" id="2_tldq8"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_o3rqo"]
+content_margin_left = 2.0
+content_margin_top = 2.0
+content_margin_right = 2.0
+content_margin_bottom = 2.0
+bg_color = Color(0.7529412, 0.7529412, 0.7529412, 1)
+
 [node name="ResourcePicker" type="PanelContainer" unique_id=316868228 node_paths=PackedStringArray("locationText")]
 anchors_preset = 15
 anchor_right = 1.0
@@ -11,6 +18,7 @@ grow_horizontal = 2
 grow_vertical = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_o3rqo")
 script = ExtResource("1_sk7mg")
 locationText = NodePath("HBoxContainer/LineEdit")
 
